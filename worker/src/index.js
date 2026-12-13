@@ -10,7 +10,7 @@
 // the browser and Cloudflare; this Worker only sees small JSON messages.
 //
 // Settings (wrangler.jsonc vars / secrets):
-//   REALTIME_SFU_APP_ID        Realtime SFU app id (secret)
+//   REALTIME_SFU_APP_ID        Realtime SFU app id (var)
 //   REALTIME_SFU_BEARER_TOKEN  Realtime SFU app token (secret)
 //   JWT_PUBLIC_KEY             PEM public key of the lesson passes (var)
 //   ALLOWED_ORIGINS            comma-separated site origins (var)

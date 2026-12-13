@@ -1,6 +1,7 @@
 {
-  // Verba School online lessons. Deployed by .github/workflows/live-worker.yml.
-  // Secrets (set by the workflow from GitHub secrets): REALTIME_SFU_APP_ID, REALTIME_SFU_BEARER_TOKEN
+  // Verba School online lessons. Cloudflare builds and deploys this folder from GitHub (Workers Builds,
+  // root directory "worker"). The one secret, REALTIME_SFU_BEARER_TOKEN (Realtime → SFU → app token),
+  // is set in the dashboard: Workers & Pages → verba-live → Settings → Variables and Secrets.
   "name": "verba-live",
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
@@ -9,6 +10,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LessonRoom"] }],
   "observability": { "enabled": true },
   "vars": {
+    "REALTIME_SFU_APP_ID": "888a38a15aa21fd2b0595741dbd25855",
     "ALLOWED_ORIGINS": "https://verba-school.online,https://www.verba-school.online,https://museo-am.github.io",
     "JWT_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3mDiJkVNmQnwsdfZdS8H\nAWV5MpPUiKbvvo2Qwod63+Pg05b2Is+yowXGRRtaQ+zawr/pqzbPti88fhSrmRTf\nEMSQAv1EYf3/Bacqt45MZODAPJcWm3JFrLwbr+vvlL7IfAvoN50dMVfalaNogCOl\npkxUYpaPZCu3f9hgFVL1tuOGKh/mWEV5oW1KG8skbLEGxijYgnftzcMBIit9H6Tv\nap4zycgrC+7Hrbajir+sEwBwojBqmGjrnBo4ng0gd174sTx2XcMutUnFr50GdD/X\nZYq63FJzaOOdmAdx4inAdSsv9Tx+oDpTUg3KloTq+ho/az8TO6mX7/paTeTY/68C\nyQIDAQAB\n-----END PUBLIC KEY-----\n"
   }
