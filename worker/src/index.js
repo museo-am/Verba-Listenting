@@ -135,7 +135,8 @@ export default {
 
 /* ---------- one lesson room ----------
    Every WebSocket carries its person in its attachment (so the room survives hibernation):
-   { pid, cid, name, role, admitted, pub, scr, scrA, mic, cam, hand }
+   { pid, cid, name, role, admitted, pub, scr, scrA, aud, audT, mic, cam, hand }
+   Marks on a shared screen ("ink") are kept in memory only (this.ink) and cleared when sharing stops.
    Stored: lobby (bool, default on) and the browsers the tutor let in today (cid -> time). */
 const ADMIT_KEEP = 8 * 3600 * 1000;
 const clean = (s, n) => String(s || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
@@ -145,6 +146,12 @@ export class LessonRoom {
     this.ctx = ctx;
     this.env = env;
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.ink = [];
+  }
+  sendInk(ws) { if (this.ink.length) this.send(ws, { t: "inklog", ops: this.ink }); }
+  clearInk() {
+    this.ink = [];
+    for (const p of this.people()) if (p.a.admitted) this.send(p.ws, { t: "ink", op: { k: "x" } });
   }
 
   async fetch(req) {
@@ -181,7 +188,7 @@ export class LessonRoom {
   async broadcast() {
     const ppl = this.people();
     const lobby = await this.lobbyOn();
-    const inLesson = ppl.filter((p) => p.a.admitted).map(({ a }) => ({ pid: a.pid, name: a.name, role: a.role, pub: a.pub || null, scr: a.scr || null, scrA: !!a.scrA, mic: !!a.mic, cam: !!a.cam, hand: !!a.hand }));
+    const inLesson = ppl.filter((p) => p.a.admitted).map(({ a }) => ({ pid: a.pid, name: a.name, role: a.role, pub: a.pub || null, scr: a.scr || null, scrA: !!a.scrA, aud: a.aud || null, audT: a.audT || "", mic: !!a.mic, cam: !!a.cam, hand: !!a.hand }));
     const waiting = ppl.filter((p) => !p.a.admitted).map(({ a }) => ({ pid: a.pid, name: a.name }));
     const tutorHere = ppl.some((p) => p.a.role === "tutor");
     for (const { ws, a } of ppl) {
@@ -206,12 +213,34 @@ export class LessonRoom {
       else if (a.cid && (await this.admittedSet())[a.cid]) a.admitted = true;
       save();
       this.send(ws, { t: "you", pid: a.pid, role: a.role, admitted: a.admitted });
+      if (a.admitted) this.sendInk(ws);
       return this.broadcast();
     }
     if (!a.hello) return;
 
     if (m.t === "pub") { a.pub = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; save(); return this.broadcast(); }
-    if (m.t === "scr") { a.scr = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; a.scrA = !!(a.scr && m.audio); save(); return this.broadcast(); }
+    if (m.t === "scr") {
+      const had = !!a.scr;
+      a.scr = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; a.scrA = !!(a.scr && m.audio); save();
+      if (had && !a.scr && !this.people().some((p) => p.a.scr)) this.clearInk();
+      return this.broadcast();
+    }
+    if (m.t === "aud" && a.role === "tutor") { a.aud = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; a.audT = a.aud ? clean(m.title, 80) : ""; save(); return this.broadcast(); }
+    if (m.t === "ink" && a.admitted && m.op && typeof m.op === "object") {
+      const o = m.op, num = (v) => typeof v === "number" && isFinite(v) ? Math.round(Math.min(1.5, Math.max(-0.5, v)) * 10000) / 10000 : 0;
+      const col = typeof o.c === "string" && /^#[0-9a-fA-F]{6}$/.test(o.c) ? o.c : "#F1B93C";
+      const id = clean(o.id, 40);
+      let op = null;
+      if (o.k === "s" && id && Array.isArray(o.p)) op = { k: "s", id, by: a.pid, c: col, p: o.p.slice(0, 400).map(num), e: !!o.e };
+      else if (o.k === "t" && id) { const txt = clean(o.txt, 200); if (txt) op = { k: "t", id, by: a.pid, c: col, x: num(o.x), y: num(o.y), txt }; }
+      else if (o.k === "u" && id) op = { k: "u", id, by: a.pid };
+      else if (o.k === "x" && (a.role === "tutor" || a.scr)) { this.clearInk(); return; }
+      if (!op) return;
+      if (op.k === "u") this.ink = this.ink.filter((x) => !(x.id === op.id && x.by === a.pid));
+      else if (this.ink.length < 5000) this.ink.push(op);
+      for (const p of this.people()) if (p.a.admitted && p.ws !== ws) this.send(p.ws, { t: "ink", op });
+      return;
+    }
     if (m.t === "st") { a.mic = !!m.mic; a.cam = !!m.cam; a.hand = !!m.hand; save(); return this.broadcast(); }
     if (m.t === "chat" && a.admitted) {
       const text = clean(m.text, 500);
@@ -231,6 +260,7 @@ export class LessonRoom {
         p.a.admitted = true; p.ws.serializeAttachment(p.a);
         if (p.a.cid) adm[p.a.cid] = Date.now();
         this.send(p.ws, { t: "you", pid: p.a.pid, role: p.a.role, admitted: true });
+        this.sendInk(p.ws);
       }
       await this.ctx.storage.put("admitted", adm);
       return this.broadcast();

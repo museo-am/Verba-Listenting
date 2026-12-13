@@ -11,35 +11,35 @@ const API_DEFAULT = "https://verba-live.ashotharutyunyan665.workers.dev";
 const API = (() => { try{ return localStorage.getItem("vs-live-api") || API_DEFAULT; }catch(e){ return API_DEFAULT; } })();
 
 const STR = {
-  hy:{mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
+  hy:{listen:"Լսողություն",nowPlaying:"Հնչում է",stopAudio:"Դադարեցնել",noListen:"Ձայնագրված լսողություններ չկան։",loading:"Բեռնվում է…",pen:"Գրիչ",text:"Տեքստ",undo:"Հետարկել",clearInk:"Մաքրել նշումները",typeHere:"Գրեք և սեղմեք Enter",listenFail:"Չհաջողվեց բացել լսողությունը։",headphones:"Խորհուրդ՝ օգտագործեք ականջակալներ, որ ձայնը կրկնակի չհնչի։",mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
       hand:"Բարձրացնել ձեռքը",waitT:"Սպասեք մի փոքր",waitTutor:"Ուսուցիչը շուտով ձեզ կթողնի դաս։",waitNoTutor:"Ուսուցիչը դեռ չի սկսել դասը։ Էջը բաց թողեք, դուք ինքնաբերաբար կմտնեք։",
       admit:"Թողնել",deny:"Մերժել",admitAll:"Թողնել բոլորին",muteAll:"Անջատել բոլորի ձայնը",mute:"Անջատել ձայնը",remove:"Հեռացնել",lobby:"Սպասասրահ",
       waiting:"Սպասում են",inLesson:"Դասին",isWaiting:n=>`${n}-ը սպասում է`,sharingYou:"Դուք ցուցադրում եք ձեր էկրանը",tapSound:"Սեղմեք՝ ձայնը միացնելու համար",
       reconnecting:"Կապը կորավ, վերամիացում…",kicked:"Ուսուցիչը ձեզ հեռացրեց դասից։",denied:"Ուսուցիչը ձեզ չթողեց դաս։",noMedia:"Տեսախցիկը կամ խոսափողը հասանելի չէ։ Թույլատրեք դրանք դիտարկիչի կարգավորումներում։",
       msgPh:"Գրեք հաղորդագրություն…",send:"Ուղարկել",teacher:"ուսուցիչ",you:"դուք",mutedByTutor:"Ուսուցիչն անջատեց ձեր խոսափողը։",shareNoAudio:"Էկրանը ցուցադրվում է առանց ձայնի։ Ձայնով ցուցադրելու համար Chrome-ում ընտրեք ներդիր (Tab) և նշեք «Share tab audio»։",
       shareFail:"Էկրանի ցուցադրումը չհաջողվեց։",failed:"Չհաջողվեց միանալ դասին։ Ստուգեք կապը և փորձեք նորից։",zoomHint:"Երկու մատով մեծացրեք",empty:"Դեռ ոչ ոք չկա։ Ուղարկեք դասի հղումը աշակերտներին։"},
-  en:{mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
+  en:{listen:"Listening",nowPlaying:"Now playing",stopAudio:"Stop",noListen:"No recorded listenings.",loading:"Loading…",pen:"Pen",text:"Text",undo:"Undo",clearInk:"Clear marks",typeHere:"Type and press Enter",listenFail:"Couldn't open the listening.",headphones:"Tip: use headphones so the sound doesn't come back twice.",mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
       hand:"Raise hand",waitT:"Please wait",waitTutor:"Your teacher will let you in shortly.",waitNoTutor:"Your teacher hasn't started the lesson yet. Keep this page open and you'll get in automatically.",
       admit:"Let in",deny:"Deny",admitAll:"Let everyone in",muteAll:"Mute everyone",mute:"Mute",remove:"Remove",lobby:"Waiting room",
       waiting:"Waiting",inLesson:"In the lesson",isWaiting:n=>`${n} is waiting`,sharingYou:"You are sharing your screen",tapSound:"Tap to turn on sound",
       reconnecting:"Connection lost, reconnecting…",kicked:"The teacher removed you from the lesson.",denied:"The teacher didn't let you in.",noMedia:"Camera or microphone isn't available. Allow them in your browser settings.",
       msgPh:"Type a message…",send:"Send",teacher:"teacher",you:"you",mutedByTutor:"The teacher muted your microphone.",shareNoAudio:"Your screen is shared without sound. To share sound in Chrome, pick a Tab and tick “Share tab audio”.",
       shareFail:"Screen sharing didn't work.",failed:"Couldn't join the lesson. Check your connection and try again.",zoomHint:"Pinch to zoom",empty:"Nobody here yet. Send the lesson link to your students."},
-  es:{mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
+  es:{listen:"Audición",nowPlaying:"Suena",stopAudio:"Parar",noListen:"No hay audiciones grabadas.",loading:"Cargando…",pen:"Lápiz",text:"Texto",undo:"Deshacer",clearInk:"Borrar marcas",typeHere:"Escribe y pulsa Enter",listenFail:"No se pudo abrir la audición.",headphones:"Consejo: usa auriculares para que el sonido no se oiga dos veces.",mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
       hand:"Levantar la mano",waitT:"Espera un momento",waitTutor:"Tu profesor/a te dejará pasar enseguida.",waitNoTutor:"Tu profesor/a aún no ha empezado la clase. Deja esta página abierta y entrarás automáticamente.",
       admit:"Dejar pasar",deny:"Rechazar",admitAll:"Dejar pasar a todos",muteAll:"Silenciar a todos",mute:"Silenciar",remove:"Expulsar",lobby:"Sala de espera",
       waiting:"Esperando",inLesson:"En la clase",isWaiting:n=>`${n} está esperando`,sharingYou:"Estás compartiendo tu pantalla",tapSound:"Toca para activar el sonido",
       reconnecting:"Se perdió la conexión, reconectando…",kicked:"El profesor/a te ha sacado de la clase.",denied:"El profesor/a no te dejó pasar.",noMedia:"La cámara o el micrófono no están disponibles. Permítelos en la configuración del navegador.",
       msgPh:"Escribe un mensaje…",send:"Enviar",teacher:"profesor/a",you:"tú",mutedByTutor:"El profesor/a ha silenciado tu micrófono.",shareNoAudio:"Compartes la pantalla sin sonido. Para compartir el sonido en Chrome, elige una pestaña y marca «Compartir audio de la pestaña».",
       shareFail:"No se pudo compartir la pantalla.",failed:"No se pudo entrar en la clase. Revisa tu conexión e inténtalo de nuevo.",zoomHint:"Pellizca para ampliar",empty:"Aún no hay nadie. Envía el enlace de la clase a tus alumnos."},
-  fr:{mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
+  fr:{listen:"Écoute",nowPlaying:"En cours",stopAudio:"Arrêter",noListen:"Aucune écoute enregistrée.",loading:"Chargement…",pen:"Stylo",text:"Texte",undo:"Annuler",clearInk:"Effacer les marques",typeHere:"Écrivez puis Entrée",listenFail:"Impossible d'ouvrir l'écoute.",headphones:"Conseil : utilisez un casque pour éviter l'écho.",mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
       hand:"Lever la main",waitT:"Un instant",waitTutor:"Votre professeur va vous faire entrer.",waitNoTutor:"Votre professeur n'a pas encore commencé le cours. Gardez cette page ouverte, vous entrerez automatiquement.",
       admit:"Faire entrer",deny:"Refuser",admitAll:"Faire entrer tout le monde",muteAll:"Couper le micro de tous",mute:"Couper le micro",remove:"Retirer",lobby:"Salle d'attente",
       waiting:"En attente",inLesson:"Dans le cours",isWaiting:n=>`${n} attend`,sharingYou:"Vous partagez votre écran",tapSound:"Touchez pour activer le son",
       reconnecting:"Connexion perdue, reconnexion…",kicked:"Le professeur vous a retiré du cours.",denied:"Le professeur ne vous a pas fait entrer.",noMedia:"La caméra ou le micro n'est pas disponible. Autorisez-les dans les réglages du navigateur.",
       msgPh:"Écrivez un message…",send:"Envoyer",teacher:"professeur",you:"vous",mutedByTutor:"Le professeur a coupé votre micro.",shareNoAudio:"Votre écran est partagé sans le son. Pour partager le son dans Chrome, choisissez un onglet et cochez « Partager l'audio de l'onglet ».",
       shareFail:"Le partage d'écran a échoué.",failed:"Impossible de rejoindre le cours. Vérifiez votre connexion et réessayez.",zoomHint:"Pincez pour zoomer",empty:"Personne pour l'instant. Envoyez le lien du cours à vos élèves."},
-  ru:{mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
+  ru:{listen:"Аудирование",nowPlaying:"Играет",stopAudio:"Стоп",noListen:"Нет записанных аудирований.",loading:"Загрузка…",pen:"Ручка",text:"Текст",undo:"Отменить",clearInk:"Стереть пометки",typeHere:"Напишите и нажмите Enter",listenFail:"Не удалось открыть аудирование.",headphones:"Совет: используйте наушники, чтобы звук не повторялся.",mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
       hand:"Поднять руку",waitT:"Подождите немного",waitTutor:"Учитель скоро впустит вас на урок.",waitNoTutor:"Учитель ещё не начал урок. Не закрывайте страницу — вы войдёте автоматически.",
       admit:"Впустить",deny:"Отклонить",admitAll:"Впустить всех",muteAll:"Выключить всем звук",mute:"Выключить звук",remove:"Удалить",lobby:"Зал ожидания",
       waiting:"Ждут",inLesson:"На уроке",isWaiting:n=>`${n} ждёт`,sharingYou:"Вы показываете свой экран",tapSound:"Нажмите, чтобы включить звук",
@@ -59,6 +59,14 @@ const ICON = {
   hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L2.7 16.3a2 2 0 0 1 2.8-2.8L7 15"/>',
   leave:'<path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9" transform="rotate(135 12 12)"/>',
   close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  listen:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>',
+  pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  text:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  play:'<path d="M7 4v16l13-8z"/>',
+  pause:'<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>',
+  stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -127,6 +135,25 @@ const CSS = `
 .vl-wait h2{margin:0;font-size:22px}.vl-wait p{margin:0;max-width:420px;color:#d8ccc4}
 .vl-dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:vldots 1.4s steps(4) infinite}
 @keyframes vldots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.vl-ink{position:absolute;inset:0;z-index:2;pointer-events:none}
+.vl-tools{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:6px;background:#1b1716e6;border-radius:14px;padding:6px}
+.vl-tools button{width:40px;height:40px;border:0;border-radius:10px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.vl-tools button.on{background:#F1B93C;color:#121010}
+.vl-tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vl-tools .dot{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
+@media (max-width:700px){.vl-tools{left:4px;padding:4px;gap:2px}.vl-tools button{width:34px;height:34px}.vl-tools svg{width:18px;height:18px}.vl-tools .dot{width:16px;height:16px}}
+.vl-tin{position:absolute;z-index:5;min-width:160px;background:#121010e6;color:#fff;border:2px solid #F1B93C;border-radius:8px;padding:6px 8px;font:16px system-ui,sans-serif}
+.vl-own-stop{position:absolute;right:10px;bottom:10px;z-index:4}
+.vl-player{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:8px;background:#2e2725;border-radius:999px;padding:6px 10px 6px 6px;box-shadow:0 8px 24px #0008;max-width:calc(100% - 20px)}
+.vl-player button{width:36px;height:36px;border:0;border-radius:50%;background:#F1B93C;color:#121010;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.vl-player button.g{background:#3b3331;color:#f4ece4}
+.vl-player svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.vl-player span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.vl-player input{width:min(240px,30vw);accent-color:#F1B93C}
+.vl-player time{font:12px ui-monospace,monospace;color:#d8ccc4;flex:none}
+.vl-li{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#2e2725;border:0;border-radius:10px;padding:10px 12px;margin:0 0 6px;cursor:pointer}
+.vl-li b{flex:none;font-size:11px;background:#B62827;color:#fff;border-radius:6px;padding:2px 6px}
+.vl-li span{flex:1;min-width:0}
 .vl-sound{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;background:#F1B93C;color:#121010;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0008}
 `;
 
@@ -141,6 +168,7 @@ function join(o){
       <button type="button" class="vl-b" data-a="mic" title="${esc(T.mic)}" aria-label="${esc(T.mic)}">${svg("mic")}</button>
       <button type="button" class="vl-b" data-a="cam" title="${esc(T.cam)}" aria-label="${esc(T.cam)}">${svg("cam")}</button>
       ${navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !isPhone() ? `<button type="button" class="vl-b" data-a="share" title="${esc(T.share)}" aria-label="${esc(T.share)}">${svg("share")}</button>` : ""}
+      ${isTutor && o.listenings && o.listenings.length ? `<button type="button" class="vl-b" data-a="listen" title="${esc(T.listen)}" aria-label="${esc(T.listen)}">${svg("listen")}</button>` : ""}
       ${isTutor ? "" : `<button type="button" class="vl-b" data-a="hand" title="${esc(T.hand)}" aria-label="${esc(T.hand)}">${svg("hand")}</button>`}
       <button type="button" class="vl-b" data-a="chat" title="${esc(T.chat)}" aria-label="${esc(T.chat)}">${svg("chat")}<i class="bd" hidden></i></button>
       ${isTutor ? `<button type="button" class="vl-b" data-a="people" title="${esc(T.people)}" aria-label="${esc(T.people)}">${svg("people")}<i class="bd" hidden></i></button>` : ""}
@@ -154,7 +182,7 @@ function join(o){
   let ws = null, me = null, admitted = isTutor, closed = false, wsTries = 0, hand = false;
   let people = [], waiting = [], lobby = true, panel = null, unread = 0, chatLog = [];
   let mic = null, camTrack = null, micOn = true, camOn = true;
-  let pub = null, scr = null, cons = null;
+  let pub = null, scr = null, cons = null, aud = null;
   const tiles = new Map();          // pid -> {el, video, audio, data}
   const sfuJSON = async (path, method, body) => {
     const r = await fetch(`${API}/sfu/${path}`, {method, headers:{Authorization:"Bearer " + o.jwt, "content-type":"application/json"}, body: body ? JSON.stringify(body) : undefined});
@@ -245,6 +273,7 @@ function join(o){
     for(const p of people){
       if(p.pid === me) continue;
       if(p.pub){ out.push({key:`${p.pub}/mic`, sid:p.pub, name:p.pub + "-mic", pid:p.pid, kind:"mic"}); out.push({key:`${p.pub}/cam`, sid:p.pub, name:p.pub + "-cam", pid:p.pid, kind:"cam"}); }
+      if(p.aud) out.push({key:`${p.aud}/aud`, sid:p.aud, name:p.aud + "-aud", pid:p.pid, kind:"aud"});
       if(p.scr){ out.push({key:`${p.scr}/scr`, sid:p.scr, name:p.scr + "-scr", pid:p.pid, kind:"scr"}); if(p.scrA) out.push({key:`${p.scr}/sca`, sid:p.scr, name:p.scr + "-sca", pid:p.pid, kind:"sca"}); }
     }
     return out;
@@ -307,7 +336,7 @@ function join(o){
   let stageVideo = null, stageOwner = null;
   function attach(s, track){
     if(s.kind === "cam"){ const t = tileFor(s.pid); t.video.srcObject = new MediaStream([track]); }
-    else if(s.kind === "mic" || s.kind === "sca"){
+    else if(s.kind === "mic" || s.kind === "sca" || s.kind === "aud"){
       const a = document.createElement("audio"); a.autoplay = true; a.srcObject = new MediaStream([track]); a.dataset.k = s.key;
       audioBox.appendChild(a); playAudio(a);
       if(s.kind === "mic") speaking(s.pid, track);
@@ -388,10 +417,13 @@ function join(o){
       }
     } else if(scr){
       if(stageOwner !== "own"){
-        stage.innerHTML = `<div class="vl-own"><p>${esc(T.sharingYou)}</p><button type="button" class="vl-sb">${esc(T.stopShare)}</button></div>`;
-        stage.querySelector("button").onclick = stopShare; stageOwner = "own"; stageVideo = null;
+        stage.innerHTML = `<video autoplay playsinline muted></video><div class="vl-zoomv" hidden></div><button type="button" class="vl-sb vl-own-stop">${esc(T.stopShare)}</button>`;
+        stageVideo = stage.querySelector("video"); stageVideo.srcObject = new MediaStream(scr.stream.getVideoTracks()); stageOwner = "own"; zoomReset();
+        stage.querySelector(".vl-own-stop").onclick = stopShare; e2stop(stage.querySelector(".vl-own-stop"));
       }
-    } else if(stageOwner){ stage.innerHTML = ""; stageOwner = null; stageVideo = null; }
+    } else if(stageOwner){ stage.innerHTML = ""; stageOwner = null; stageVideo = null; canvas = null; tools = null; }
+    if(stageVideo){ if(!stageVideo.dataset.ink){ stageVideo.dataset.ink = "1"; stageVideo.addEventListener("resize", inkDraw); stageVideo.addEventListener("loadedmetadata", inkDraw); } inkTools(true); }
+    else inkTools(false);
     const n = grid.querySelectorAll(".vl-tile").length;
     const w = grid.clientWidth || el.clientWidth, h = grid.clientHeight || el.clientHeight;
     let best = 1, bestSize = 0;
@@ -411,22 +443,183 @@ function join(o){
     const W = stage.clientWidth, H = stage.clientHeight;
     z = Math.max(1, Math.min(5, z)); zx = Math.min(0, Math.max(W - W * z, zx)); zy = Math.min(0, Math.max(H - H * z, zy));
     stageVideo.style.transform = z > 1.01 ? `translate(${zx}px,${zy}px) scale(${z})` : "";
+    inkDraw();
     const lab = stage.querySelector(".vl-zoomv"); if(lab){ lab.hidden = z <= 1.01; lab.textContent = (Math.round(z * 10) / 10) + "×"; }
   }
   function zoomAt(nz, fx, fy){ const cx = (fx - zx) / z, cy = (fy - zy) / z; z = Math.max(1, Math.min(5, nz)); zx = fx - cx * z; zy = fy - cy * z; zoomApply(); }
   function zoomReset(){ z = 1; zx = 0; zy = 0; zoomApply(); }
   const pts = new Map(); let pinch = null, lastTap = 0;
   stage.addEventListener("pointerdown", e => { if(!stageVideo) return; stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(tool === "pen" && pts.size === 1){ const q = toPic(e.clientX, e.clientY); if(q){ curStroke = {id:myId(), c:color, pending:[q]}; inkApply({k:"s", id:curStroke.id, by:me, c:color, p:q}); curStroke.timer = setInterval(() => flushStroke(false), 80); } return; }
+    if(tool === "text" && pts.size === 1){ pts.delete(e.pointerId); textAt(e.clientX, e.clientY); return; }
+    if(curStroke && pts.size === 2) flushStroke(true);   // a second finger: zoom instead of drawing
     if(pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z}; }
-    if(pts.size === 1){ const now = Date.now(); if(now - lastTap < 300){ const r = stage.getBoundingClientRect(); if(z > 1.2) zoomReset(); else zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = now; } });
+    if(pts.size === 1 && !tool){ const now = Date.now(); if(now - lastTap < 300){ const r = stage.getBoundingClientRect(); if(z > 1.2) zoomReset(); else zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = now; } });
   stage.addEventListener("pointermove", e => { const p = pts.get(e.pointerId); if(!p || !stageVideo) return;
+    if(curStroke && pts.size === 1){ const q = toPic(e.clientX, e.clientY); if(q){ curStroke.pending.push(q); inkApply({k:"s", id:curStroke.id, by:me, c:curStroke.c, p:q}); } pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); return; }
     if(pts.size === 1 && z > 1){ zx += e.clientX - p.x; zy += e.clientY - p.y; zoomApply(); }
     pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if(pts.size === 2 && pinch){ const [a, b] = [...pts.values()], r = stage.getBoundingClientRect();
       zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); } });
-  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; };
+  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; if(curStroke && !pts.size) flushStroke(true); };
   stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
   stage.addEventListener("wheel", e => { if(!stageVideo) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+
+  /* ---------- a listening played into the lesson (tutor) ----------
+     The file plays here (the tutor hears it) and its sound goes to everyone as its own track,
+     without the echo cancelling and noise filters a microphone gets. */
+  async function startAudio(item){
+    stopAudio();
+    let blob;
+    try{ blob = await item.load(); }catch(e){ toast(esc(T.listenFail)); return; }
+    const url = URL.createObjectURL(blob), el = new Audio(url);
+    el.preload = "auto";
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    try{ await actx.resume(); }catch(e){}
+    const src = actx.createMediaElementSource(el), dest = actx.createMediaStreamDestination(), local = actx.createGain();
+    local.gain.value = 0.8; src.connect(dest); src.connect(local); local.connect(actx.destination);
+    const track = dest.stream.getAudioTracks()[0];
+    const a = {el, url, src, track, title:item.title, pc:null, sid:null, ui:null};
+    aud = a;
+    try{
+      const pc = newPC();
+      const { sessionId } = await sfuJSON("sessions/new", "POST");
+      const tx = pc.addTransceiver(track, {direction:"sendonly", sendEncodings:[{maxBitrate:96000}]});
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+      const r = await sfuJSON(`sessions/${sessionId}/tracks/new`, "POST", {sessionDescription:{type:"offer", sdp:pc.localDescription.sdp}, tracks:[{location:"local", mid:tx.mid, trackName:sessionId + "-aud"}]});
+      await pc.setRemoteDescription(r.sessionDescription);
+      if(aud !== a){ pc.close(); return; }
+      a.pc = pc; a.sid = sessionId;
+      send({t:"aud", sid:sessionId, title:item.title});
+    }catch(e){ if(aud === a) stopAudio(); toast(esc(T.listenFail)); return; }
+    playerUI(a);
+    el.play().catch(() => {});
+    if(mic && micOn) toast(esc(T.headphones), 7000, "hp");
+  }
+  function stopAudio(){
+    if(!aud) return;
+    const a = aud; aud = null;
+    try{ a.el.pause(); }catch(e){} try{ a.src.disconnect(); }catch(e){} try{ a.track.stop(); }catch(e){}
+    if(a.pc) try{ a.pc.close(); }catch(e){}
+    URL.revokeObjectURL(a.url);
+    if(a.ui) a.ui.remove();
+    if(a.sid) send({t:"aud", sid:null});
+  }
+  function playerUI(a){
+    const d = document.createElement("div"); d.className = "vl-player";
+    d.innerHTML = `<button type="button" data-p="play" aria-label="Play">${svg("pause")}</button><span></span><input type="range" min="0" max="1000" value="0" aria-label="${esc(a.title)}"><time>0:00</time><button type="button" class="g" data-p="stop" aria-label="${esc(T.stopAudio)}">${svg("stop")}</button>`;
+    d.querySelector("span").textContent = a.title;
+    const pb = d.querySelector('[data-p="play"]'), rg = d.querySelector("input"), tm = d.querySelector("time");
+    const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    const paint = () => { pb.innerHTML = svg(a.el.paused ? "play" : "pause"); };
+    a.el.addEventListener("play", paint); a.el.addEventListener("pause", paint);
+    a.el.addEventListener("timeupdate", () => { if(a.el.duration){ rg.value = Math.round(1000 * a.el.currentTime / a.el.duration); } tm.textContent = fmt(a.el.currentTime) + (a.el.duration ? " / " + fmt(a.el.duration) : ""); });
+    rg.oninput = () => { if(a.el.duration) a.el.currentTime = a.el.duration * rg.value / 1000; };
+    pb.onclick = () => { if(a.el.paused){ actx.resume().catch(() => {}); a.el.play().catch(() => {}); } else a.el.pause(); };
+    d.querySelector('[data-p="stop"]').onclick = stopAudio;
+    el.appendChild(d); a.ui = d;
+  }
+  // students: a small note while the tutor plays a listening
+  function audioNote(){
+    const p = people.find(x => x.aud && x.pid !== me);
+    if(p) toast(`<span>🎧 ${esc(T.nowPlaying)}: <b>${esc(p.audT || "")}</b></span>`, 0, "aud");
+    else toasts.querySelector('[data-k="aud"]')?.remove();
+  }
+
+  /* ---------- marks on the shared screen: pen and text, seen by everyone ----------
+     Points are kept as fractions of the shared picture (0..1), so they land in the same place on
+     every screen, whatever its size or zoom. */
+  const COLORS = ["#F1B93C", "#F06A5F", "#4ADE80", "#60A5FA", "#FFFFFF"];
+  let tool = null, color = COLORS[isTutor ? 1 : 0], inkOps = new Map(), inkSeq = 0, curStroke = null, canvas = null, tools = null, raf = 0;
+  const myId = () => (me || "x") + "-" + (++inkSeq);
+  function picRect(){
+    const v = stageVideo; if(!v || !v.videoWidth) return null;
+    const r = v.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const k = Math.min(r.width / v.videoWidth, r.height / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+    return {x: r.left - sr.left + (r.width - w) / 2, y: r.top - sr.top + (r.height - h) / 2, w, h};
+  }
+  function toPic(cx, cy){ const p = picRect(); if(!p) return null; const sr = stage.getBoundingClientRect(); return [(cx - sr.left - p.x) / p.w, (cy - sr.top - p.y) / p.h]; }
+  function inkApply(op){
+    if(op.k === "x"){ inkOps.clear(); }
+    else if(op.k === "u"){ inkOps.delete(op.by + "|" + op.id); }
+    else if(op.k === "s"){
+      const key = op.by + "|" + op.id; let st = inkOps.get(key);
+      if(!st){ st = {k:"s", c:op.c, pts:[]}; inkOps.set(key, st); }
+      for(let i = 0; i + 1 < op.p.length; i += 2) st.pts.push([op.p[i], op.p[i + 1]]);
+    } else if(op.k === "t"){ inkOps.set(op.by + "|" + op.id, {k:"t", c:op.c, x:op.x, y:op.y, txt:op.txt}); }
+    inkDraw();
+  }
+  function inkDraw(){
+    if(raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0; if(!canvas) return;
+      const dpr = window.devicePixelRatio || 1, W = stage.clientWidth, H = stage.clientHeight;
+      if(canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)){ canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const p = picRect(); if(!p) return;
+      g.lineCap = "round"; g.lineJoin = "round";
+      for(const o of inkOps.values()){
+        if(o.k === "s" && o.pts.length){
+          g.strokeStyle = o.c; g.lineWidth = Math.max(2, p.w * 0.004); g.beginPath();
+          o.pts.forEach(([x, y], i) => { const X = p.x + x * p.w, Y = p.y + y * p.h; if(i) g.lineTo(X, Y); else g.moveTo(X, Y); });
+          if(o.pts.length === 1) g.lineTo(p.x + o.pts[0][0] * p.w + 0.1, p.y + o.pts[0][1] * p.h);
+          g.stroke();
+        } else if(o.k === "t"){
+          const fs = Math.max(15, p.h * 0.055); g.font = `700 ${fs}px system-ui,sans-serif`; g.textBaseline = "top";
+          const X = p.x + o.x * p.w, Y = p.y + o.y * p.h;
+          g.lineWidth = Math.max(3, fs / 5); g.strokeStyle = "#000000cc"; g.strokeText(o.txt, X, Y); g.fillStyle = o.c; g.fillText(o.txt, X, Y);
+        }
+      }
+    });
+  }
+  function inkSend(op){ inkApply({...op, by: me}); send({t:"ink", op}); }
+  function flushStroke(end){
+    if(!curStroke) return;
+    const pts = curStroke.pending.splice(0);
+    if(pts.length || end) send({t:"ink", op:{k:"s", id:curStroke.id, c:curStroke.c, p:pts.flat().map(v => Math.round(v * 10000) / 10000), e:!!end}});
+    if(end){ clearInterval(curStroke.timer); curStroke = null; }
+  }
+  function inkTools(on){
+    if(!on){ if(tools){ tools.remove(); tools = null; } if(canvas){ canvas.remove(); canvas = null; } tool = null; stage.style.cursor = ""; return; }
+    if(!canvas){ canvas = document.createElement("canvas"); canvas.className = "vl-ink"; stage.appendChild(canvas); }
+    else stage.appendChild(canvas);
+    if(!tools){
+      tools = document.createElement("div"); tools.className = "vl-tools";
+      tools.innerHTML = `<button type="button" data-t="pen" title="${esc(T.pen)}" aria-label="${esc(T.pen)}">${svg("pen")}</button>
+        <button type="button" data-t="text" title="${esc(T.text)}" aria-label="${esc(T.text)}">${svg("text")}</button>
+        <button type="button" data-t="color" aria-label="color"><i class="dot"></i></button>
+        <button type="button" data-t="undo" title="${esc(T.undo)}" aria-label="${esc(T.undo)}">${svg("undo")}</button>
+        ${isTutor || scr ? `<button type="button" data-t="clear" title="${esc(T.clearInk)}" aria-label="${esc(T.clearInk)}">${svg("trash")}</button>` : ""}`;
+      tools.onclick = e => {
+        const b = e.target.closest("[data-t]"); if(!b) return; const t = b.dataset.t;
+        if(t === "pen" || t === "text") tool = tool === t ? null : t;
+        if(t === "color") color = COLORS[(COLORS.indexOf(color) + 1) % COLORS.length];
+        if(t === "undo"){ const mine = [...inkOps.keys()].filter(k => k.startsWith(me + "|")).pop(); if(mine) inkSend({k:"u", id: mine.slice(me.length + 1)}); }
+        if(t === "clear") inkSend({k:"x"});
+        paintTools();
+      };
+      e2stop(tools);
+    }
+    stage.appendChild(tools); paintTools(); inkDraw();
+  }
+  function paintTools(){
+    if(!tools) return;
+    tools.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tool));
+    tools.querySelector(".dot").style.background = color;
+    stage.style.cursor = tool === "pen" ? "crosshair" : tool === "text" ? "text" : "";
+  }
+  function e2stop(x){ for(const ev of ["pointerdown", "pointermove", "pointerup", "wheel"]) x.addEventListener(ev, e => e.stopPropagation()); }
+  function textAt(cx, cy){
+    const q = toPic(cx, cy); if(!q) return;
+    const sr = stage.getBoundingClientRect(), inp = document.createElement("input");
+    inp.className = "vl-tin"; inp.maxLength = 200; inp.placeholder = T.typeHere; inp.style.color = color;
+    inp.style.left = Math.min(cx - sr.left, sr.width - 180) + "px"; inp.style.top = Math.min(cy - sr.top, sr.height - 44) + "px";
+    e2stop(inp); stage.appendChild(inp); setTimeout(() => inp.focus(), 0);
+    let done = false;
+    const finish = ok => { if(done) return; done = true; const v = inp.value.trim(); inp.remove(); if(ok && v) inkSend({k:"t", id:myId(), c:color, x:q[0], y:q[1], txt:v}); };
+    inp.onkeydown = e => { if(e.key === "Enter") finish(true); if(e.key === "Escape") finish(false); };
+    inp.onblur = () => finish(true);
+  }
 
   /* ---------- buttons ---------- */
   function paintButtons(){
@@ -453,7 +646,7 @@ function join(o){
     }
     if(a === "share"){ if(scr) stopShare(); else await startShare(); }
     if(a === "hand"){ hand = !hand; sendState(); }
-    if(a === "chat" || a === "people"){ panel = panel === a ? null : a; if(panel === "chat") unread = 0; paintPanel(); }
+    if(a === "chat" || a === "people" || a === "listen"){ panel = panel === a ? null : a; if(panel === "chat") unread = 0; paintPanel(); }
     if(a === "leave") return leave("left");
     paintButtons();
   });
@@ -472,6 +665,16 @@ function join(o){
       const sc = side.querySelector(".vl-scroll");
       sc.innerHTML = chatLog.map(m => `<div class="vl-msg"><b>${esc(m.from)}${m.role === "tutor" ? " · " + esc(T.teacher) : ""}</b><p>${esc(m.text)}</p></div>`).join("");
       sc.scrollTop = sc.scrollHeight;
+    } else if(panel === "listen"){
+      side.innerHTML = `<header>${esc(T.listen)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll">
+        ${(o.listenings || []).map((l, i) => `<button type="button" class="vl-li" data-i="${i}">${l.level ? `<b>${esc(l.level)}</b>` : ""}<span>${esc(l.title)}</span></button>`).join("") || `<p>${esc(T.noListen)}</p>`}</div>`;
+      side.querySelector("header button").onclick = () => { panel = null; paintPanel(); };
+      side.querySelector(".vl-scroll").onclick = async ev => {
+        const b = ev.target.closest("[data-i]"); if(!b) return;
+        const item = o.listenings[+b.dataset.i]; const sp = b.querySelector("span"), was = sp.textContent;
+        sp.textContent = T.loading; await startAudio(item); sp.textContent = was;
+        if(window.innerWidth < 700){ panel = null; paintPanel(); }
+      };
     } else {
       side.innerHTML = `<header>${esc(T.people)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll">
         ${waiting.length ? `<div class="vl-h">${esc(T.waiting)} (${waiting.length})</div>
@@ -531,6 +734,7 @@ function join(o){
           if(!pub){ try{ await publish(); }catch(e){ toast(esc(T.failed), 8000); } }
           else send({t:"pub", sid:pub.sid});
           if(scr) send({t:"scr", sid:scr.sid, audio:scr.stream.getAudioTracks().length > 0});
+          if(aud && aud.sid) send({t:"aud", sid:aud.sid, title:aud.title});
           sendState();
           if(!was) sync();
         } else showWait(false);
@@ -548,9 +752,11 @@ function join(o){
           toasts.querySelectorAll('[data-k^="w"]').forEach(d => { if(!knownWaiting.has(d.dataset.k.slice(1))) d.remove(); });
           waiting = w;
         }
-        paintTiles(); if(panel === "people") paintPanel(); paintButtons();
+        paintTiles(); if(panel === "people") paintPanel(); paintButtons(); audioNote();
         sync();
       }
+      if(m.t === "ink" && m.op) inkApply(m.op);
+      if(m.t === "inklog"){ inkOps.clear(); for(const op of m.ops || []) inkApply(op); }
       if(m.t === "chat"){
         chatLog.push(m); if(chatLog.length > 200) chatLog.shift();
         if(panel === "chat") paintPanel();
@@ -602,6 +808,7 @@ function join(o){
       if(pub){ try{ pub.pc.close(); }catch(e){} pub = null; }
       if(cons){ try{ cons.pc.close(); }catch(e){} cons = null; }
       if(scr) stopShare();
+      stopAudio();
       audioBox.innerHTML = ""; meters.clear();
       await sleep(500);
       await publish(); sendState(); await sync();
@@ -616,6 +823,7 @@ function join(o){
     try{ ws && ws.close(1000); }catch(e){}
     for(const x of [pub, scr, cons]) if(x) try{ x.pc.close(); }catch(e){}
     if(scr) scr.stream.getTracks().forEach(t => t.stop());
+    stopAudio();
     if(mic) mic.stop(); if(camTrack) camTrack.stop();
     try{ actx && actx.close(); }catch(e){}
     el.remove();
@@ -631,7 +839,7 @@ function join(o){
   return {
     leave: () => leave("left"),
     chat: text => send({t:"chat", text}),
-    _debug: () => ({pub, scr, cons}),
+    _debug: () => ({pub, scr, cons, aud, inkOps}),
   };
 }
 
