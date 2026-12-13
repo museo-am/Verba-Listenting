@@ -13,6 +13,14 @@
   "vars": {
     "REALTIME_SFU_APP_ID": "cfdc05fdf3e0ef9df09dc19239645b4f",
     "ALLOWED_ORIGINS": "https://verba-school.online,https://www.verba-school.online,https://museo-am.github.io",
-    "JWT_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3mDiJkVNmQnwsdfZdS8H\nAWV5MpPUiKbvvo2Qwod63+Pg05b2Is+yowXGRRtaQ+zawr/pqzbPti88fhSrmRTf\nEMSQAv1EYf3/Bacqt45MZODAPJcWm3JFrLwbr+vvlL7IfAvoN50dMVfalaNogCOl\npkxUYpaPZCu3f9hgFVL1tuOGKh/mWEV5oW1KG8skbLEGxijYgnftzcMBIit9H6Tv\nap4zycgrC+7Hrbajir+sEwBwojBqmGjrnBo4ng0gd174sTx2XcMutUnFr50GdD/X\nZYq63FJzaOOdmAdx4inAdSsv9Tx+oDpTUg3KloTq+ho/az8TO6mX7/paTeTY/68C\nyQIDAQAB\n-----END PUBLIC KEY-----\n"
+    "JWT_PUBLIC_KEY": "-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyvTha69Ipk45WdcmF0Go
+j1Ihcxwfpb/kS2G6HiswgFiaZKBfv0zdh780EZTUiDOkWFM7CPWq5A3hjYm0N7vL
+3HoRcZN74kYZIeJ2QoDUUYvC7b36VsuTkVcrIobYz4u71+BTDGoi5Or6TRnl4FBF
+9nOKPevXls/B8ZKfsKVpsPJlXIpmraEfHKbGRxiW7h0p48uJbkPPjC0U/MKihfkI
+tL+enj/p4Wh5yN0ZjvflXpf1J6t4rKbdY3xGBytfUtsaGQW5SW5Jpve6UNTYKxCZ
+TGJOCZ3vboF57Ljilsc1NYIMg8vkWVZoOftad3zSTLVZ/QaMmlQMIv4pJTm8YgFG
+cwIDAQAB
+-----END PUBLIC KEY-----"
   }
 }
