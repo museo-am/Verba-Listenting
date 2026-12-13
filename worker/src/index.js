@@ -35,25 +35,28 @@ async function publicKey(env) {
   return key;
 }
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-export async function verifyPass(env, jwt) {
-  if (typeof jwt !== "string" || jwt.length > 4096) return null;
+export async function checkPass(env, jwt) {
+  if (typeof jwt !== "string" || jwt.length > 4096) return { why: "missing" };
   const parts = jwt.split(".");
-  if (parts.length !== 3) return null;
+  if (parts.length !== 3) return { why: "format" };
   let head, body;
   try {
     head = JSON.parse(new TextDecoder().decode(unb64u(parts[0])));
     body = JSON.parse(new TextDecoder().decode(unb64u(parts[1])));
-  } catch { return null; }
-  if (head.alg !== "RS256") return null;
-  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", await publicKey(env), unb64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
-  if (!ok) return null;
+  } catch { return { why: "format" }; }
+  if (head.alg !== "RS256") return { why: "alg" };
+  let ok = false;
+  try { ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", await publicKey(env), unb64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1])); }
+  catch (e) { return { why: "key: " + String(e && e.message || e).slice(0, 80) }; }
+  if (!ok) return { why: "signature", kid: String(head.kid || "").slice(-12) };
   const now = Math.floor(Date.now() / 1000);
-  if (typeof body.exp !== "number" || body.exp < now) return null;
-  if (typeof body.nbf === "number" && body.nbf > now + 60) return null;
-  if (typeof body.room !== "string" || !ROOM_RE.test(body.room)) return null;
+  if (typeof body.exp !== "number" || body.exp < now) return { why: "expired" };
+  if (typeof body.nbf === "number" && body.nbf > now + 60) return { why: "not yet valid" };
+  if (typeof body.room !== "string" || !ROOM_RE.test(body.room)) return { why: "room" };
   const u = (body.context && body.context.user) || {};
-  return { room: body.room, tutor: u.moderator === true, tutorName: u.moderator === true ? String(u.name || "").slice(0, 40) : "" };
+  return { pass: { room: body.room, tutor: u.moderator === true, tutorName: u.moderator === true ? String(u.name || "").slice(0, 40) : "" } };
 }
+export async function verifyPass(env, jwt) { return (await checkPass(env, jwt)).pass || null; }
 
 /* ---------- http ---------- */
 function allowedOrigin(env, origin) {
@@ -79,6 +82,12 @@ export default {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return cors(env, req, new Response(null, { status: 204 }));
     if (url.pathname === "/" || url.pathname === "/health") return cors(env, req, json({ ok: true }));
+    // why a pass is refused (no secrets in the answer), and whether the room can be reached
+    if (url.pathname === "/check") {
+      const r = await checkPass(env, url.searchParams.get("t"));
+      const roomOk = r.pass ? !!env.ROOMS : null;
+      return cors(env, req, json({ ok: !!r.pass, why: r.why || null, kid: r.kid || null, room: r.pass ? r.pass.room : null, tutor: r.pass ? r.pass.tutor : null, rooms: roomOk, sfu: !!(env.REALTIME_SFU_APP_ID && env.REALTIME_SFU_BEARER_TOKEN), origin: req.headers.get("Origin") || null, originOk: !!allowedOrigin(env, req.headers.get("Origin")) }));
+    }
 
     // WebSocket to the lesson room
     const rm = url.pathname.match(/^\/room\/([a-z0-9-]{1,64})$/);

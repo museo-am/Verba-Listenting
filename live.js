@@ -560,12 +560,22 @@ function join(o){
       if(m.t === "kicked") leave("kicked");
       if(m.t === "denied") leave("denied");
     };
+    let opened = false; ws.addEventListener("open", () => { opened = true; });
     ws.onclose = () => {
       clearInterval(ping);
       if(closed) return;
+      if(!opened && wsTries === 0) diagnose();
       toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
       setTimeout(connect, Math.min(8000, 500 * 2 ** wsTries++));
     };
+  }
+  // the room refused us: ask the server why and show it (helps when setting things up)
+  async function diagnose(){
+    try{
+      const r = await fetch(`${API}/check?t=${encodeURIComponent(o.jwt)}`).then(x => x.json());
+      const msg = r.ok ? (r.originOk ? (r.rooms ? "" : "server: rooms not set up") : "server: this site's address isn't allowed (" + r.origin + ")") : "server: pass refused (" + r.why + ")";
+      if(msg){ console.warn("VerbaLive:", msg, r); toast(`<span>${esc(msg)}</span>`, 0, "diag"); }
+    }catch(e){ console.warn("VerbaLive: server unreachable", e); toast("<span>server unreachable</span>", 0, "diag"); }
   }
   // a broken media connection: start the media part again (room connection stays)
   let restarting = false;
