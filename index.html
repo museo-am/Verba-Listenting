@@ -881,11 +881,11 @@ function callZoom(box){
   window.addEventListener("resize", () => { if(z > 1) setZoom(z); });
   return stage;
 }
-/* Online lessons on our own video window (Cloudflare Realtime, live.js). For now only with ?cf=1 in the
-   address (or localStorage vs-live-cf = "1"); otherwise the 8x8 call below. */
+/* Online lessons on our own video window (Cloudflare Realtime, live.js). The old 8x8 call below is kept as a
+   fallback: ?cf=0 in the address switches this browser back to it (?cf=1 undoes that). */
 const LIVE_JS = "/live.js?v=974f3895";
 let liveCall = null;
-function liveCF(){ try{ if(/[?&]cf=1\b/.test(location.search)) localStorage.setItem("vs-live-cf", "1"); if(/[?&]cf=0\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") === "1"; }catch(e){ return /[?&]cf=1\b/.test(location.search); } }
+function liveCF(){ try{ if(/[?&]cf=0\b/.test(location.search)) localStorage.setItem("vs-live-cf", "0"); if(/[?&]cf=1\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") !== "0"; }catch(e){ return !/[?&]cf=0\b/.test(location.search); } }
 function loadLive(){
   if(window.VerbaLive) return Promise.resolve();
   return new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = LIVE_JS; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
