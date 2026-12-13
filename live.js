@@ -7,7 +7,7 @@
    "receive" connection that pulls everyone else's tracks. */
 (function(){
 "use strict";
-const API_DEFAULT = "https://verba-live.verba-school.workers.dev";
+const API_DEFAULT = "https://verba-live.ashotharutyunyan665.workers.dev";
 const API = (() => { try{ return localStorage.getItem("vs-live-api") || API_DEFAULT; }catch(e){ return API_DEFAULT; } })();
 
 const STR = {

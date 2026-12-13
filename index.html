@@ -883,7 +883,7 @@ function callZoom(box){
 }
 /* Online lessons on our own video window (Cloudflare Realtime, live.js). For now only with ?cf=1 in the
    address (or localStorage vs-live-cf = "1"); otherwise the 8x8 call below. */
-const LIVE_JS = "/live.js?v=ce7ec681";
+const LIVE_JS = "/live.js?v=ec12b731";
 let liveCall = null;
 function liveCF(){ try{ if(/[?&]cf=1\b/.test(location.search)) localStorage.setItem("vs-live-cf", "1"); if(/[?&]cf=0\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") === "1"; }catch(e){ return /[?&]cf=1\b/.test(location.search); } }
 function loadLive(){
