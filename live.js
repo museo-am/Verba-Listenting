@@ -11,35 +11,35 @@ const API_DEFAULT = "https://verba-live.ashotharutyunyan665.workers.dev";
 const API = (() => { try{ return localStorage.getItem("vs-live-api") || API_DEFAULT; }catch(e){ return API_DEFAULT; } })();
 
 const STR = {
-  hy:{listen:"Լսողություն",nowPlaying:"Հնչում է",stopAudio:"Դադարեցնել",noListen:"Ձայնագրված լսողություններ չկան։",loading:"Բեռնվում է…",pen:"Գրիչ",text:"Տեքստ",undo:"Հետարկել",clearInk:"Մաքրել նշումները",typeHere:"Գրեք և սեղմեք Enter",listenFail:"Չհաջողվեց բացել լսողությունը։",headphones:"Խորհուրդ՝ օգտագործեք ականջակալներ, որ ձայնը կրկնակի չհնչի։",mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
+  hy:{bg:"Ֆոն",bgNone:"Առանց էֆեկտի",bgBlur:"Լղոզել",bgBlur2:"Ուժեղ լղոզել",bgUpload:"Ձեր նկարը",bgSlow:"Ձեր սարքը չի հասցնում ֆոնի մշակմանը, էֆեկտն անջատվեց։",bgFail:"Ֆոնի էֆեկտը չհաջողվեց միացնել։",bgNeedCam:"Միացրեք տեսախցիկը։",listen:"Լսողություն",nowPlaying:"Հնչում է",stopAudio:"Դադարեցնել",noListen:"Ձայնագրված լսողություններ չկան։",loading:"Բեռնվում է…",pen:"Գրիչ",text:"Տեքստ",undo:"Հետարկել",clearInk:"Մաքրել նշումները",typeHere:"Գրեք և սեղմեք Enter",listenFail:"Չհաջողվեց բացել լսողությունը։",headphones:"Խորհուրդ՝ օգտագործեք ականջակալներ, որ ձայնը կրկնակի չհնչի։",mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
       hand:"Բարձրացնել ձեռքը",waitT:"Սպասեք մի փոքր",waitTutor:"Ուսուցիչը շուտով ձեզ կթողնի դաս։",waitNoTutor:"Ուսուցիչը դեռ չի սկսել դասը։ Էջը բաց թողեք, դուք ինքնաբերաբար կմտնեք։",
       admit:"Թողնել",deny:"Մերժել",admitAll:"Թողնել բոլորին",muteAll:"Անջատել բոլորի ձայնը",mute:"Անջատել ձայնը",remove:"Հեռացնել",lobby:"Սպասասրահ",
       waiting:"Սպասում են",inLesson:"Դասին",isWaiting:n=>`${n}-ը սպասում է`,sharingYou:"Դուք ցուցադրում եք ձեր էկրանը",tapSound:"Սեղմեք՝ ձայնը միացնելու համար",
       reconnecting:"Կապը կորավ, վերամիացում…",kicked:"Ուսուցիչը ձեզ հեռացրեց դասից։",denied:"Ուսուցիչը ձեզ չթողեց դաս։",noMedia:"Տեսախցիկը կամ խոսափողը հասանելի չէ։ Թույլատրեք դրանք դիտարկիչի կարգավորումներում։",
       msgPh:"Գրեք հաղորդագրություն…",send:"Ուղարկել",teacher:"ուսուցիչ",you:"դուք",mutedByTutor:"Ուսուցիչն անջատեց ձեր խոսափողը։",shareNoAudio:"Էկրանը ցուցադրվում է առանց ձայնի։ Ձայնով ցուցադրելու համար Chrome-ում ընտրեք ներդիր (Tab) և նշեք «Share tab audio»։",
       shareFail:"Էկրանի ցուցադրումը չհաջողվեց։",failed:"Չհաջողվեց միանալ դասին։ Ստուգեք կապը և փորձեք նորից։",zoomHint:"Երկու մատով մեծացրեք",empty:"Դեռ ոչ ոք չկա։ Ուղարկեք դասի հղումը աշակերտներին։"},
-  en:{listen:"Listening",nowPlaying:"Now playing",stopAudio:"Stop",noListen:"No recorded listenings.",loading:"Loading…",pen:"Pen",text:"Text",undo:"Undo",clearInk:"Clear marks",typeHere:"Type and press Enter",listenFail:"Couldn't open the listening.",headphones:"Tip: use headphones so the sound doesn't come back twice.",mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
+  en:{bg:"Background",bgNone:"No effect",bgBlur:"Blur",bgBlur2:"Strong blur",bgUpload:"Your picture",bgSlow:"Your device can't keep up with the background effect, so it was turned off.",bgFail:"Couldn't turn on the background effect.",bgNeedCam:"Turn on your camera.",listen:"Listening",nowPlaying:"Now playing",stopAudio:"Stop",noListen:"No recorded listenings.",loading:"Loading…",pen:"Pen",text:"Text",undo:"Undo",clearInk:"Clear marks",typeHere:"Type and press Enter",listenFail:"Couldn't open the listening.",headphones:"Tip: use headphones so the sound doesn't come back twice.",mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
       hand:"Raise hand",waitT:"Please wait",waitTutor:"Your teacher will let you in shortly.",waitNoTutor:"Your teacher hasn't started the lesson yet. Keep this page open and you'll get in automatically.",
       admit:"Let in",deny:"Deny",admitAll:"Let everyone in",muteAll:"Mute everyone",mute:"Mute",remove:"Remove",lobby:"Waiting room",
       waiting:"Waiting",inLesson:"In the lesson",isWaiting:n=>`${n} is waiting`,sharingYou:"You are sharing your screen",tapSound:"Tap to turn on sound",
       reconnecting:"Connection lost, reconnecting…",kicked:"The teacher removed you from the lesson.",denied:"The teacher didn't let you in.",noMedia:"Camera or microphone isn't available. Allow them in your browser settings.",
       msgPh:"Type a message…",send:"Send",teacher:"teacher",you:"you",mutedByTutor:"The teacher muted your microphone.",shareNoAudio:"Your screen is shared without sound. To share sound in Chrome, pick a Tab and tick “Share tab audio”.",
       shareFail:"Screen sharing didn't work.",failed:"Couldn't join the lesson. Check your connection and try again.",zoomHint:"Pinch to zoom",empty:"Nobody here yet. Send the lesson link to your students."},
-  es:{listen:"Audición",nowPlaying:"Suena",stopAudio:"Parar",noListen:"No hay audiciones grabadas.",loading:"Cargando…",pen:"Lápiz",text:"Texto",undo:"Deshacer",clearInk:"Borrar marcas",typeHere:"Escribe y pulsa Enter",listenFail:"No se pudo abrir la audición.",headphones:"Consejo: usa auriculares para que el sonido no se oiga dos veces.",mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
+  es:{bg:"Fondo",bgNone:"Sin efecto",bgBlur:"Desenfocar",bgBlur2:"Desenfoque fuerte",bgUpload:"Tu imagen",bgSlow:"Tu dispositivo no puede con el efecto de fondo y se ha desactivado.",bgFail:"No se pudo activar el efecto de fondo.",bgNeedCam:"Enciende la cámara.",listen:"Audición",nowPlaying:"Suena",stopAudio:"Parar",noListen:"No hay audiciones grabadas.",loading:"Cargando…",pen:"Lápiz",text:"Texto",undo:"Deshacer",clearInk:"Borrar marcas",typeHere:"Escribe y pulsa Enter",listenFail:"No se pudo abrir la audición.",headphones:"Consejo: usa auriculares para que el sonido no se oiga dos veces.",mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
       hand:"Levantar la mano",waitT:"Espera un momento",waitTutor:"Tu profesor/a te dejará pasar enseguida.",waitNoTutor:"Tu profesor/a aún no ha empezado la clase. Deja esta página abierta y entrarás automáticamente.",
       admit:"Dejar pasar",deny:"Rechazar",admitAll:"Dejar pasar a todos",muteAll:"Silenciar a todos",mute:"Silenciar",remove:"Expulsar",lobby:"Sala de espera",
       waiting:"Esperando",inLesson:"En la clase",isWaiting:n=>`${n} está esperando`,sharingYou:"Estás compartiendo tu pantalla",tapSound:"Toca para activar el sonido",
       reconnecting:"Se perdió la conexión, reconectando…",kicked:"El profesor/a te ha sacado de la clase.",denied:"El profesor/a no te dejó pasar.",noMedia:"La cámara o el micrófono no están disponibles. Permítelos en la configuración del navegador.",
       msgPh:"Escribe un mensaje…",send:"Enviar",teacher:"profesor/a",you:"tú",mutedByTutor:"El profesor/a ha silenciado tu micrófono.",shareNoAudio:"Compartes la pantalla sin sonido. Para compartir el sonido en Chrome, elige una pestaña y marca «Compartir audio de la pestaña».",
       shareFail:"No se pudo compartir la pantalla.",failed:"No se pudo entrar en la clase. Revisa tu conexión e inténtalo de nuevo.",zoomHint:"Pellizca para ampliar",empty:"Aún no hay nadie. Envía el enlace de la clase a tus alumnos."},
-  fr:{listen:"Écoute",nowPlaying:"En cours",stopAudio:"Arrêter",noListen:"Aucune écoute enregistrée.",loading:"Chargement…",pen:"Stylo",text:"Texte",undo:"Annuler",clearInk:"Effacer les marques",typeHere:"Écrivez puis Entrée",listenFail:"Impossible d'ouvrir l'écoute.",headphones:"Conseil : utilisez un casque pour éviter l'écho.",mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
+  fr:{bg:"Arrière-plan",bgNone:"Aucun effet",bgBlur:"Flou",bgBlur2:"Flou fort",bgUpload:"Votre image",bgSlow:"Votre appareil n'arrive pas à suivre l'effet d'arrière-plan, il a été désactivé.",bgFail:"Impossible d'activer l'effet d'arrière-plan.",bgNeedCam:"Allumez votre caméra.",listen:"Écoute",nowPlaying:"En cours",stopAudio:"Arrêter",noListen:"Aucune écoute enregistrée.",loading:"Chargement…",pen:"Stylo",text:"Texte",undo:"Annuler",clearInk:"Effacer les marques",typeHere:"Écrivez puis Entrée",listenFail:"Impossible d'ouvrir l'écoute.",headphones:"Conseil : utilisez un casque pour éviter l'écho.",mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
       hand:"Lever la main",waitT:"Un instant",waitTutor:"Votre professeur va vous faire entrer.",waitNoTutor:"Votre professeur n'a pas encore commencé le cours. Gardez cette page ouverte, vous entrerez automatiquement.",
       admit:"Faire entrer",deny:"Refuser",admitAll:"Faire entrer tout le monde",muteAll:"Couper le micro de tous",mute:"Couper le micro",remove:"Retirer",lobby:"Salle d'attente",
       waiting:"En attente",inLesson:"Dans le cours",isWaiting:n=>`${n} attend`,sharingYou:"Vous partagez votre écran",tapSound:"Touchez pour activer le son",
       reconnecting:"Connexion perdue, reconnexion…",kicked:"Le professeur vous a retiré du cours.",denied:"Le professeur ne vous a pas fait entrer.",noMedia:"La caméra ou le micro n'est pas disponible. Autorisez-les dans les réglages du navigateur.",
       msgPh:"Écrivez un message…",send:"Envoyer",teacher:"professeur",you:"vous",mutedByTutor:"Le professeur a coupé votre micro.",shareNoAudio:"Votre écran est partagé sans le son. Pour partager le son dans Chrome, choisissez un onglet et cochez « Partager l'audio de l'onglet ».",
       shareFail:"Le partage d'écran a échoué.",failed:"Impossible de rejoindre le cours. Vérifiez votre connexion et réessayez.",zoomHint:"Pincez pour zoomer",empty:"Personne pour l'instant. Envoyez le lien du cours à vos élèves."},
-  ru:{listen:"Аудирование",nowPlaying:"Играет",stopAudio:"Стоп",noListen:"Нет записанных аудирований.",loading:"Загрузка…",pen:"Ручка",text:"Текст",undo:"Отменить",clearInk:"Стереть пометки",typeHere:"Напишите и нажмите Enter",listenFail:"Не удалось открыть аудирование.",headphones:"Совет: используйте наушники, чтобы звук не повторялся.",mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
+  ru:{bg:"Фон",bgNone:"Без эффекта",bgBlur:"Размыть",bgBlur2:"Сильно размыть",bgUpload:"Своя картинка",bgSlow:"Устройство не справляется с эффектом фона, он выключен.",bgFail:"Не удалось включить эффект фона.",bgNeedCam:"Включите камеру.",listen:"Аудирование",nowPlaying:"Играет",stopAudio:"Стоп",noListen:"Нет записанных аудирований.",loading:"Загрузка…",pen:"Ручка",text:"Текст",undo:"Отменить",clearInk:"Стереть пометки",typeHere:"Напишите и нажмите Enter",listenFail:"Не удалось открыть аудирование.",headphones:"Совет: используйте наушники, чтобы звук не повторялся.",mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
       hand:"Поднять руку",waitT:"Подождите немного",waitTutor:"Учитель скоро впустит вас на урок.",waitNoTutor:"Учитель ещё не начал урок. Не закрывайте страницу — вы войдёте автоматически.",
       admit:"Впустить",deny:"Отклонить",admitAll:"Впустить всех",muteAll:"Выключить всем звук",mute:"Выключить звук",remove:"Удалить",lobby:"Зал ожидания",
       waiting:"Ждут",inLesson:"На уроке",isWaiting:n=>`${n} ждёт`,sharingYou:"Вы показываете свой экран",tapSound:"Нажмите, чтобы включить звук",
@@ -67,6 +67,7 @@ const ICON = {
   play:'<path d="M7 4v16l13-8z"/>',
   pause:'<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>',
   stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  bg:'<circle cx="12" cy="9" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><path d="M3 3h4M3 3v4M21 3h-4M21 3v4M3 21v-4M21 21v-4"/>',
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -154,6 +155,13 @@ const CSS = `
 .vl-li{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#2e2725;border:0;border-radius:10px;padding:10px 12px;margin:0 0 6px;cursor:pointer}
 .vl-li b{flex:none;font-size:11px;background:#B62827;color:#fff;border-radius:6px;padding:2px 6px}
 .vl-li span{flex:1;min-width:0}
+.vl-bgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vl-bgt{position:relative;aspect-ratio:16/9;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#2e2725 center/cover no-repeat;cursor:pointer;display:flex;align-items:flex-end;padding:0;color:#fff}
+.vl-bgt.on{border-color:#F1B93C}
+.vl-bgt span{display:block;width:100%;background:#000a;font-size:12px;padding:4px 6px;text-align:left}
+.vl-bgt.blur{background:linear-gradient(135deg,#6b5a52,#2e2725)}.vl-bgt.blur i{position:absolute;inset:18% 30%;border-radius:50% 50% 10px 10px;background:#cdbdb3;filter:blur(1px)}
+.vl-bgt.blur2 i{filter:blur(0);box-shadow:0 0 0 30px #00000040}
+.vl-bgt input{display:none}
 .vl-sound{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;background:#F1B93C;color:#121010;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0008}
 `;
 
@@ -167,6 +175,7 @@ function join(o){
     <div class="vl-bar">
       <button type="button" class="vl-b" data-a="mic" title="${esc(T.mic)}" aria-label="${esc(T.mic)}">${svg("mic")}</button>
       <button type="button" class="vl-b" data-a="cam" title="${esc(T.cam)}" aria-label="${esc(T.cam)}">${svg("cam")}</button>
+      <button type="button" class="vl-b" data-a="bg" title="${esc(T.bg)}" aria-label="${esc(T.bg)}">${svg("bg")}</button>
       ${navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !isPhone() ? `<button type="button" class="vl-b" data-a="share" title="${esc(T.share)}" aria-label="${esc(T.share)}">${svg("share")}</button>` : ""}
       ${isTutor && o.listenings && o.listenings.length ? `<button type="button" class="vl-b" data-a="listen" title="${esc(T.listen)}" aria-label="${esc(T.listen)}">${svg("listen")}</button>` : ""}
       ${isTutor ? "" : `<button type="button" class="vl-b" data-a="hand" title="${esc(T.hand)}" aria-label="${esc(T.hand)}">${svg("hand")}</button>`}
@@ -212,6 +221,7 @@ function join(o){
     if(!mic && !camTrack) toast(esc(T.noMedia), 9000);
     micOn = !!mic; camOn = !!camTrack;
     paintButtons();
+    if(camTrack && bgMode !== "none") fxStart();
   }
 
   /* ---------- sending: mic + camera ---------- */
@@ -219,7 +229,7 @@ function join(o){
     const pc = newPC();
     const { sessionId } = await sfuJSON("sessions/new", "POST");
     const aTx = pc.addTransceiver(mic || "audio", {direction:"sendonly"});
-    const vTx = pc.addTransceiver(camTrack || "video", {direction:"sendonly", sendEncodings:[{maxBitrate:450000, maxFramerate:24}]});
+    const vTx = pc.addTransceiver(outCam() || "video", {direction:"sendonly", sendEncodings:[{maxBitrate:450000, maxFramerate:24}]});
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     const r = await sfuJSON(`sessions/${sessionId}/tracks/new`, "POST", {sessionDescription:{type:"offer", sdp:pc.localDescription.sdp},
       tracks:[{location:"local", mid:aTx.mid, trackName:sessionId + "-mic"}, {location:"local", mid:vTx.mid, trackName:sessionId + "-cam"}]});
@@ -383,7 +393,8 @@ function join(o){
       const t = tileFor(p.pid); t.data = p; seen.add(p.pid);
       const self = p.pid === me;
       t.el.classList.toggle("me", self);
-      if(self && camTrack && t.video.srcObject?.getVideoTracks()[0] !== camTrack) t.video.srcObject = new MediaStream([camTrack]);
+      const mine = self ? outCam() : null;
+      if(self && mine && t.video.srcObject?.getVideoTracks()[0] !== mine) t.video.srcObject = new MediaStream([mine]);
       const camVisible = self ? !!(camTrack && camOn) : p.cam;
       t.video.style.visibility = camVisible ? "visible" : "hidden";
       t.el.querySelector(".av").style.display = camVisible ? "none" : "flex";
@@ -621,6 +632,123 @@ function join(o){
     inp.onblur = () => finish(true);
   }
 
+  /* ---------- camera background: blur or a picture behind you ----------
+     MediaPipe Selfie Segmentation (hosted on our own site, /vendor/selfie/) finds the person in each frame;
+     we draw the person over a blurred copy of the frame or over a picture, on a canvas, and send that
+     canvas instead of the raw camera. Frames are driven by a small worker timer, so the picture keeps
+     moving when the lesson tab is in the background (e.g. while the tutor shares another tab). */
+  const BG_BASE = new URL("/vendor/selfie/", location.href).href;
+  const BGS = [
+    {id:"none", label:T.bgNone, cls:"none"},
+    {id:"blur", label:T.bgBlur, cls:"blur"},
+    {id:"blur2", label:T.bgBlur2, cls:"blur blur2"},
+    {id:"img:/img/bg/verba.jpg", thumb:"/img/bg/verba-s.jpg", label:"Verba"},
+    {id:"img:/img/bg/library.jpg", thumb:"/img/bg/library-s.jpg", label:"Biblioteca"},
+    {id:"img:/img/bg/warm.jpg", thumb:"/img/bg/warm-s.jpg", label:"Luz"},
+    {id:"img:/img/bg/evening.jpg", thumb:"/img/bg/evening-s.jpg", label:"Noche"},
+  ];
+  const store = {get:(k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } },
+                 set:(k, v) => { try{ v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); }catch(e){} }};
+  let bgMode = store.get("vs-live-bg", "none");
+  let fx = null;            // {seg, video, canvas, ctx, small, track, ticker, busy, img, slow}
+  let segLib = null;
+  function loadSeg(){
+    if(segLib) return segLib;
+    segLib = new Promise((ok, bad) => {
+      if(window.SelfieSegmentation) return ok();
+      const sc = document.createElement("script"); sc.src = BG_BASE + "selfie_segmentation.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    }).catch(e => { segLib = null; throw e; });
+    return segLib;
+  }
+  const loadImg = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; });
+  const outCam = () => (fx && fx.track && fx.ready) ? fx.track : camTrack;
+  async function applyCam(){
+    if(pub) try{ await pub.vTx.sender.replaceTrack(camTrack && camOn ? outCam() : null); }catch(e){}
+    paintTiles();
+    if(waitEl){ const v = waitEl.querySelector("video"); const t = outCam(); if(t){ v.srcObject = new MediaStream([t]); v.hidden = false; } }
+  }
+  async function fxStart(){
+    if(bgMode === "none" || !camTrack){ fxStop(); return; }
+    try{
+      await loadSeg();
+      if(!fx){
+        const video = document.createElement("video"); video.muted = true; video.playsInline = true;
+        const canvas = document.createElement("canvas"), small = document.createElement("canvas");
+        const seg = new window.SelfieSegmentation({locateFile: f => BG_BASE + f});
+        seg.setOptions({modelSelection: 1, selfieMode: false});
+        fx = {seg, video, canvas, ctx: canvas.getContext("2d"), small, sctx: small.getContext("2d"), track: null, ready: false, busy: false, img: null, times: []};
+        seg.onResults(fxDraw);
+        const w = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 42)"], {type:"text/javascript"})));
+        w.onmessage = fxTick; fx.ticker = w;
+      }
+      fx.img = bgMode.startsWith("img:") ? await loadImg(bgMode.slice(4)) : null;
+      if(fx.video.srcObject?.getVideoTracks()[0] !== camTrack){ fx.video.srcObject = new MediaStream([camTrack]); await fx.video.play().catch(() => {}); }
+    }catch(e){ toast(esc(T.bgFail)); bgMode = "none"; store.set("vs-live-bg", "none"); fxStop(); }
+  }
+  async function fxTick(){
+    if(!fx || fx.busy || !camTrack || !camOn) return;
+    const v = fx.video; if(!v.videoWidth) return;
+    fx.busy = true; const t0 = performance.now();
+    try{ await fx.seg.send({image: v}); }catch(e){}
+    fx.busy = false;
+    // too slow for this device? turn the effect off rather than freeze the camera
+    fx.times.push(performance.now() - t0); if(fx.times.length > 40) fx.times.shift();
+    if(fx.times.length === 40 && !window.VL_NO_SLOW && fx.times.reduce((a, b) => a + b) / 40 > 160){ toast(esc(T.bgSlow), 8000); setBg("none"); }
+  }
+  function fxDraw(r){
+    if(!fx) return;
+    const v = fx.video, W = v.videoWidth, H = v.videoHeight, c = fx.canvas, g = fx.ctx;
+    if(!W) return;
+    if(c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+    g.save(); g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = "copy"; g.drawImage(r.segmentationMask, 0, 0, W, H);   // where the person is
+    g.globalCompositeOperation = "source-in"; g.drawImage(r.image, 0, 0, W, H);        // the person
+    g.globalCompositeOperation = "destination-over";                                   // and behind them:
+    if(fx.img){
+      const im = fx.img, k = Math.max(W / im.width, H / im.height), iw = im.width * k, ih = im.height * k;
+      g.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
+    } else {
+      // blur by shrinking and stretching (works in every browser, unlike canvas filters)
+      const f = bgMode === "blur2" ? 28 : 12, sw = Math.max(8, Math.round(W / f)), sh = Math.max(6, Math.round(H / f));
+      if(fx.small.width !== sw || fx.small.height !== sh){ fx.small.width = sw; fx.small.height = sh; }
+      fx.sctx.imageSmoothingQuality = "high"; fx.sctx.drawImage(r.image, 0, 0, sw, sh);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(fx.small, 0, 0, W, H);
+    }
+    g.restore();
+    if(!fx.track){ fx.track = c.captureStream(24).getVideoTracks()[0]; }
+    if(!fx.ready){ fx.ready = true; applyCam(); }
+  }
+  function fxStop(){
+    if(!fx) return;
+    const f = fx; fx = null;
+    try{ f.ticker.terminate(); }catch(e){} try{ f.track && f.track.stop(); }catch(e){} try{ f.seg.close(); }catch(e){}
+    f.video.srcObject = null;
+    applyCam();
+  }
+  async function setBg(mode){
+    bgMode = mode; store.set("vs-live-bg", mode === "img:custom" ? "none" : mode);
+    if(mode === "none"){ fxStop(); }
+    else if(!camTrack){ toast(esc(T.bgNeedCam)); }
+    else { if(fx){ fx.ready = !!fx.track; } await fxStart(); }
+    if(panel === "bg") paintPanel();
+  }
+  function pickOwnPicture(file){
+    const r = new FileReader();
+    r.onload = async () => {
+      try{
+        // keep it small: 1280px wide is plenty for a background
+        const im = await loadImg(r.result), k = Math.min(1, 1280 / im.width), cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        const url = cv.toDataURL("image/jpeg", 0.85);
+        store.set("vs-live-bg-own", url);
+        await setBg("img:" + url);
+        store.set("vs-live-bg", "own");
+      }catch(e){ toast(esc(T.bgFail)); }
+    };
+    r.readAsDataURL(file);
+  }
+  if(bgMode === "own"){ const u = store.get("vs-live-bg-own", ""); bgMode = u ? "img:" + u : "none"; }
+
   /* ---------- buttons ---------- */
   function paintButtons(){
     const b = a => el.querySelector(`[data-a="${a}"]`);
@@ -640,13 +768,13 @@ function join(o){
       sendState();
     }
     if(a === "cam"){
-      if(camTrack && camOn){ camOn = false; if(pub) await pub.vTx.sender.replaceTrack(null); camTrack.stop(); camTrack = null; }
-      else { camTrack = await getCam(); if(!camTrack){ toast(esc(T.noMedia)); return; } camOn = true; if(pub) await pub.vTx.sender.replaceTrack(camTrack); }
+      if(camTrack && camOn){ camOn = false; if(pub) await pub.vTx.sender.replaceTrack(null); fxStop(); camTrack.stop(); camTrack = null; }
+      else { camTrack = await getCam(); if(!camTrack){ toast(esc(T.noMedia)); return; } camOn = true; await applyCam(); if(bgMode !== "none") fxStart(); }
       sendState(); paintTiles();
     }
     if(a === "share"){ if(scr) stopShare(); else await startShare(); }
     if(a === "hand"){ hand = !hand; sendState(); }
-    if(a === "chat" || a === "people" || a === "listen"){ panel = panel === a ? null : a; if(panel === "chat") unread = 0; paintPanel(); }
+    if(a === "chat" || a === "people" || a === "listen" || a === "bg"){ panel = panel === a ? null : a; if(panel === "chat") unread = 0; paintPanel(); }
     if(a === "leave") return leave("left");
     paintButtons();
   });
@@ -665,6 +793,16 @@ function join(o){
       const sc = side.querySelector(".vl-scroll");
       sc.innerHTML = chatLog.map(m => `<div class="vl-msg"><b>${esc(m.from)}${m.role === "tutor" ? " · " + esc(T.teacher) : ""}</b><p>${esc(m.text)}</p></div>`).join("");
       sc.scrollTop = sc.scrollHeight;
+    } else if(panel === "bg"){
+      const own = store.get("vs-live-bg-own", "");
+      const items = [...BGS, ...(own ? [{id:"img:" + own, thumb:own, label:T.bgUpload}] : [])];
+      side.innerHTML = `<header>${esc(T.bg)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll"><div class="vl-bgs">
+        ${items.map(b => `<button type="button" class="vl-bgt ${b.cls || ""} ${bgMode === b.id ? "on" : ""}" data-bg="${esc(b.id)}" ${b.thumb ? `style="background-image:url('${b.thumb.replace(/'/g, "%27")}')"` : ""}>${b.cls && b.cls.includes("blur") ? "<i></i>" : ""}<span>${esc(b.label)}</span></button>`).join("")}
+        <label class="vl-bgt" style="justify-content:center;align-items:center;border:2px dashed #5a4f4b"><input type="file" accept="image/*"><span style="background:none;text-align:center">+ ${esc(T.bgUpload)}</span></label>
+      </div></div>`;
+      side.querySelector("header button").onclick = () => { panel = null; paintPanel(); };
+      side.querySelector(".vl-bgs").onclick = ev => { const b = ev.target.closest("[data-bg]"); if(b) setBg(b.dataset.bg); };
+      side.querySelector("input[type=file]").onchange = ev => { const f = ev.target.files[0]; if(f) pickOwnPicture(f); };
     } else if(panel === "listen"){
       side.innerHTML = `<header>${esc(T.listen)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll">
         ${(o.listenings || []).map((l, i) => `<button type="button" class="vl-li" data-i="${i}">${l.level ? `<b>${esc(l.level)}</b>` : ""}<span>${esc(l.title)}</span></button>`).join("") || `<p>${esc(T.noListen)}</p>`}</div>`;
@@ -710,7 +848,7 @@ function join(o){
       el.appendChild(waitEl);
     }
     const v = waitEl.querySelector("video");
-    if(camTrack){ v.srcObject = new MediaStream([camTrack]); v.hidden = false; } else v.hidden = true;
+    const ct = outCam(); if(ct){ v.srcObject = new MediaStream([ct]); v.hidden = false; } else v.hidden = true;
     waitEl.querySelector("h2").textContent = T.waitT;
     waitEl.querySelector("p").textContent = tutorHere ? T.waitTutor : T.waitNoTutor;
   }
@@ -824,6 +962,7 @@ function join(o){
     for(const x of [pub, scr, cons]) if(x) try{ x.pc.close(); }catch(e){}
     if(scr) scr.stream.getTracks().forEach(t => t.stop());
     stopAudio();
+    fxStop();
     if(mic) mic.stop(); if(camTrack) camTrack.stop();
     try{ actx && actx.close(); }catch(e){}
     el.remove();
@@ -839,7 +978,7 @@ function join(o){
   return {
     leave: () => leave("left"),
     chat: text => send({t:"chat", text}),
-    _debug: () => ({pub, scr, cons, aud, inkOps}),
+    _debug: () => ({pub, scr, cons, aud, inkOps, fx, bgMode}),
   };
 }
 
