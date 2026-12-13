@@ -574,7 +574,15 @@ function join(o){
     try{
       const r = await fetch(`${API}/check?t=${encodeURIComponent(o.jwt)}`).then(x => x.json());
       const msg = r.ok ? (r.originOk ? (r.rooms ? "" : "server: rooms not set up") : "server: this site's address isn't allowed (" + r.origin + ")") : "server: pass refused (" + r.why + ")";
-      if(msg){ console.warn("VerbaLive:", msg, r); toast(`<span>${esc(msg)}</span>`, 0, "diag"); }
+      if(msg){
+        console.warn("VerbaLive:", msg, r);
+        const d = toast(`<span>${esc(msg)}</span>${r.why === "signature" && o.setupKey ? `<button type="button" class="vl-sb">Copy key</button>` : ""}`, 0, "diag");
+        const b = d.querySelector("button");
+        if(b) b.onclick = async () => {
+          try{ await navigator.clipboard.writeText(o.setupKey); b.textContent = "✓ Copied"; }
+          catch(e){ const ta = document.createElement("textarea"); ta.value = o.setupKey; ta.style.cssText = "width:100%;height:120px;font-size:11px"; d.appendChild(ta); ta.select(); }
+        };
+      }
     }catch(e){ console.warn("VerbaLive: server unreachable", e); toast("<span>server unreachable</span>", 0, "diag"); }
   }
   // a broken media connection: start the media part again (room connection stays)

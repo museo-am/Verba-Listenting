@@ -27,12 +27,16 @@ const ROOM_RE = /^[a-z0-9-]{1,64}$/;
 
 /* ---------- lesson passes ---------- */
 let keyCache = null;
-async function publicKey(env) {
-  if (keyCache && keyCache.pem === env.JWT_PUBLIC_KEY) return keyCache.key;
-  const der = Uint8Array.from(atob(String(env.JWT_PUBLIC_KEY).replace(/-----[^-]+-----|\s+/g, "")), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("spki", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  keyCache = { pem: env.JWT_PUBLIC_KEY, key };
-  return key;
+async function publicKeys(env) {
+  if (keyCache && keyCache.pem === env.JWT_PUBLIC_KEY) return keyCache.keys;
+  const blocks = String(env.JWT_PUBLIC_KEY || "").replace(/\\n/g, "\n").match(/-----BEGIN PUBLIC KEY-----[\s\S]+?-----END PUBLIC KEY-----/g) || [];
+  const keys = [];
+  for (const b of blocks) {
+    const der = Uint8Array.from(atob(b.replace(/-----[^-]+-----|\s+/g, "")), (c) => c.charCodeAt(0));
+    keys.push(await crypto.subtle.importKey("spki", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]));
+  }
+  keyCache = { pem: env.JWT_PUBLIC_KEY, keys };
+  return keys;
 }
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 export async function checkPass(env, jwt) {
@@ -46,7 +50,10 @@ export async function checkPass(env, jwt) {
   } catch { return { why: "format" }; }
   if (head.alg !== "RS256") return { why: "alg" };
   let ok = false;
-  try { ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", await publicKey(env), unb64u(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1])); }
+  try {
+    const data = new TextEncoder().encode(parts[0] + "." + parts[1]), sig = unb64u(parts[2]);
+    for (const k of await publicKeys(env)) if (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", k, sig, data)) { ok = true; break; }
+  }
   catch (e) { return { why: "key: " + String(e && e.message || e).slice(0, 80) }; }
   if (!ok) return { why: "signature", kid: String(head.kid || "").slice(-12) };
   const now = Math.floor(Date.now() / 1000);
