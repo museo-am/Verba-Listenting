@@ -6,6 +6,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
+  "keep_vars": true,
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "LessonRoom" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LessonRoom"] }],
   "observability": { "enabled": true },
