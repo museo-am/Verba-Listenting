@@ -309,7 +309,8 @@ async function main() {
   const ver = Buffer.from(cssHash).toString("hex");
   for (const page of ["index.html", "admin.html"]) {
     const html = fs.readFileSync(P(page), "utf8");
-    const next = html.replace(/href="style\.css(\?v=[0-9a-f]*)?"/, `href="style.css?v=${ver}"`);
+    const liveVer = Buffer.from((await subtle.digest("SHA-256", fs.readFileSync(P("live.js")))).slice(0, 4)).toString("hex");
+    const next = html.replace(/href="style\.css(\?v=[0-9a-f]*)?"/, `href="style.css?v=${ver}"`).replace(/live\.js\?v=[0-9a-z]+/g, `live.js?v=${liveVer}`);
     if (next !== html) { fs.writeFileSync(P(page), next); changed++; }
   }
 

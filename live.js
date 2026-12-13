@@ -1,0 +1,621 @@
+/* Verba School online lessons, on Cloudflare Realtime.
+   VerbaLive.join({root, room, jwt, name, role:"student"|"tutor", lang, onLeave(reason)})
+   Media goes straight between the browser and Cloudflare. The Worker (worker/src/index.js) holds the
+   secret app token, checks the lesson pass and runs the room (waiting room, chat, tutor's buttons).
+
+   Each browser has: one "send" connection (mic + camera), one more while sharing a screen, and one
+   "receive" connection that pulls everyone else's tracks. */
+(function(){
+"use strict";
+const API_DEFAULT = "https://verba-live.verba-school.workers.dev";
+const API = (() => { try{ return localStorage.getItem("vs-live-api") || API_DEFAULT; }catch(e){ return API_DEFAULT; } })();
+
+const STR = {
+  hy:{mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
+      hand:"Բարձրացնել ձեռքը",waitT:"Սպասեք մի փոքր",waitTutor:"Ուսուցիչը շուտով ձեզ կթողնի դաս։",waitNoTutor:"Ուսուցիչը դեռ չի սկսել դասը։ Էջը բաց թողեք, դուք ինքնաբերաբար կմտնեք։",
+      admit:"Թողնել",deny:"Մերժել",admitAll:"Թողնել բոլորին",muteAll:"Անջատել բոլորի ձայնը",mute:"Անջատել ձայնը",remove:"Հեռացնել",lobby:"Սպասասրահ",
+      waiting:"Սպասում են",inLesson:"Դասին",isWaiting:n=>`${n}-ը սպասում է`,sharingYou:"Դուք ցուցադրում եք ձեր էկրանը",tapSound:"Սեղմեք՝ ձայնը միացնելու համար",
+      reconnecting:"Կապը կորավ, վերամիացում…",kicked:"Ուսուցիչը ձեզ հեռացրեց դասից։",denied:"Ուսուցիչը ձեզ չթողեց դաս։",noMedia:"Տեսախցիկը կամ խոսափողը հասանելի չէ։ Թույլատրեք դրանք դիտարկիչի կարգավորումներում։",
+      msgPh:"Գրեք հաղորդագրություն…",send:"Ուղարկել",teacher:"ուսուցիչ",you:"դուք",mutedByTutor:"Ուսուցիչն անջատեց ձեր խոսափողը։",shareNoAudio:"Էկրանը ցուցադրվում է առանց ձայնի։ Ձայնով ցուցադրելու համար Chrome-ում ընտրեք ներդիր (Tab) և նշեք «Share tab audio»։",
+      shareFail:"Էկրանի ցուցադրումը չհաջողվեց։",failed:"Չհաջողվեց միանալ դասին։ Ստուգեք կապը և փորձեք նորից։",zoomHint:"Երկու մատով մեծացրեք",empty:"Դեռ ոչ ոք չկա։ Ուղարկեք դասի հղումը աշակերտներին։"},
+  en:{mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
+      hand:"Raise hand",waitT:"Please wait",waitTutor:"Your teacher will let you in shortly.",waitNoTutor:"Your teacher hasn't started the lesson yet. Keep this page open and you'll get in automatically.",
+      admit:"Let in",deny:"Deny",admitAll:"Let everyone in",muteAll:"Mute everyone",mute:"Mute",remove:"Remove",lobby:"Waiting room",
+      waiting:"Waiting",inLesson:"In the lesson",isWaiting:n=>`${n} is waiting`,sharingYou:"You are sharing your screen",tapSound:"Tap to turn on sound",
+      reconnecting:"Connection lost, reconnecting…",kicked:"The teacher removed you from the lesson.",denied:"The teacher didn't let you in.",noMedia:"Camera or microphone isn't available. Allow them in your browser settings.",
+      msgPh:"Type a message…",send:"Send",teacher:"teacher",you:"you",mutedByTutor:"The teacher muted your microphone.",shareNoAudio:"Your screen is shared without sound. To share sound in Chrome, pick a Tab and tick “Share tab audio”.",
+      shareFail:"Screen sharing didn't work.",failed:"Couldn't join the lesson. Check your connection and try again.",zoomHint:"Pinch to zoom",empty:"Nobody here yet. Send the lesson link to your students."},
+  es:{mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
+      hand:"Levantar la mano",waitT:"Espera un momento",waitTutor:"Tu profesor/a te dejará pasar enseguida.",waitNoTutor:"Tu profesor/a aún no ha empezado la clase. Deja esta página abierta y entrarás automáticamente.",
+      admit:"Dejar pasar",deny:"Rechazar",admitAll:"Dejar pasar a todos",muteAll:"Silenciar a todos",mute:"Silenciar",remove:"Expulsar",lobby:"Sala de espera",
+      waiting:"Esperando",inLesson:"En la clase",isWaiting:n=>`${n} está esperando`,sharingYou:"Estás compartiendo tu pantalla",tapSound:"Toca para activar el sonido",
+      reconnecting:"Se perdió la conexión, reconectando…",kicked:"El profesor/a te ha sacado de la clase.",denied:"El profesor/a no te dejó pasar.",noMedia:"La cámara o el micrófono no están disponibles. Permítelos en la configuración del navegador.",
+      msgPh:"Escribe un mensaje…",send:"Enviar",teacher:"profesor/a",you:"tú",mutedByTutor:"El profesor/a ha silenciado tu micrófono.",shareNoAudio:"Compartes la pantalla sin sonido. Para compartir el sonido en Chrome, elige una pestaña y marca «Compartir audio de la pestaña».",
+      shareFail:"No se pudo compartir la pantalla.",failed:"No se pudo entrar en la clase. Revisa tu conexión e inténtalo de nuevo.",zoomHint:"Pellizca para ampliar",empty:"Aún no hay nadie. Envía el enlace de la clase a tus alumnos."},
+  fr:{mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
+      hand:"Lever la main",waitT:"Un instant",waitTutor:"Votre professeur va vous faire entrer.",waitNoTutor:"Votre professeur n'a pas encore commencé le cours. Gardez cette page ouverte, vous entrerez automatiquement.",
+      admit:"Faire entrer",deny:"Refuser",admitAll:"Faire entrer tout le monde",muteAll:"Couper le micro de tous",mute:"Couper le micro",remove:"Retirer",lobby:"Salle d'attente",
+      waiting:"En attente",inLesson:"Dans le cours",isWaiting:n=>`${n} attend`,sharingYou:"Vous partagez votre écran",tapSound:"Touchez pour activer le son",
+      reconnecting:"Connexion perdue, reconnexion…",kicked:"Le professeur vous a retiré du cours.",denied:"Le professeur ne vous a pas fait entrer.",noMedia:"La caméra ou le micro n'est pas disponible. Autorisez-les dans les réglages du navigateur.",
+      msgPh:"Écrivez un message…",send:"Envoyer",teacher:"professeur",you:"vous",mutedByTutor:"Le professeur a coupé votre micro.",shareNoAudio:"Votre écran est partagé sans le son. Pour partager le son dans Chrome, choisissez un onglet et cochez « Partager l'audio de l'onglet ».",
+      shareFail:"Le partage d'écran a échoué.",failed:"Impossible de rejoindre le cours. Vérifiez votre connexion et réessayez.",zoomHint:"Pincez pour zoomer",empty:"Personne pour l'instant. Envoyez le lien du cours à vos élèves."},
+  ru:{mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
+      hand:"Поднять руку",waitT:"Подождите немного",waitTutor:"Учитель скоро впустит вас на урок.",waitNoTutor:"Учитель ещё не начал урок. Не закрывайте страницу — вы войдёте автоматически.",
+      admit:"Впустить",deny:"Отклонить",admitAll:"Впустить всех",muteAll:"Выключить всем звук",mute:"Выключить звук",remove:"Удалить",lobby:"Зал ожидания",
+      waiting:"Ждут",inLesson:"На уроке",isWaiting:n=>`${n} ждёт`,sharingYou:"Вы показываете свой экран",tapSound:"Нажмите, чтобы включить звук",
+      reconnecting:"Связь потеряна, переподключение…",kicked:"Учитель удалил вас с урока.",denied:"Учитель не впустил вас.",noMedia:"Камера или микрофон недоступны. Разрешите их в настройках браузера.",
+      msgPh:"Напишите сообщение…",send:"Отправить",teacher:"учитель",you:"вы",mutedByTutor:"Учитель выключил ваш микрофон.",shareNoAudio:"Экран показывается без звука. Чтобы показать со звуком, в Chrome выберите вкладку и отметьте «Поделиться аудио вкладки».",
+      shareFail:"Не удалось показать экран.",failed:"Не удалось войти на урок. Проверьте связь и попробуйте снова.",zoomHint:"Увеличивайте двумя пальцами",empty:"Пока никого нет. Отправьте ученикам ссылку на урок."},
+};
+
+const ICON = {
+  mic:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
+  micOff:'<path d="M3 3l18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3"/><path d="M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 10.7 5.9M12 18v3"/>',
+  cam:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/>',
+  camOff:'<path d="M3 3l18 18M16 16v0a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M10 6h4a2 2 0 0 1 2 2v3l6-3v10"/>',
+  share:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 14V8M9 11l3-3 3 3"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.9-6.3A8 8 0 1 1 21 12z"/>',
+  people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 0 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-5.9-2.3L2.7 16.3a2 2 0 0 1 2.8-2.8L7 15"/>',
+  leave:'<path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9" transform="rotate(135 12 12)"/>',
+  close:'<path d="M18 6 6 18M6 6l12 12"/>',
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+
+const CSS = `
+.vl{position:absolute;inset:0;display:flex;flex-direction:column;background:#121010;color:#f4ece4;font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Armenian",sans-serif;overflow:hidden}
+.vl *{box-sizing:border-box}
+.vl [hidden]{display:none!important}
+.vl button{font:inherit;color:inherit}
+.vl-body{flex:1;display:flex;min-height:0}
+.vl-main{flex:1;display:flex;min-width:0;min-height:0;padding:8px;gap:8px}
+.vl.has-stage .vl-main{flex-direction:column}
+@media (min-width:900px){.vl.has-stage .vl-main{flex-direction:row}}
+.vl-stage{position:relative;flex:1;min-height:0;min-width:0;background:#000;border-radius:12px;overflow:hidden;touch-action:none}
+.vl-stage video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0}
+.vl-stage .vl-own{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.vl-stage .vl-zoomv{position:absolute;right:10px;top:10px;background:#000a;border-radius:999px;padding:4px 10px;font-size:13px;pointer-events:none}
+.vl-grid{flex:1;display:grid;gap:8px;min-height:0;min-width:0;align-content:center;justify-content:center;grid-template-columns:repeat(var(--cols,1),var(--tw,1fr))}
+.vl.has-stage .vl-grid{flex:0 0 auto;display:flex;gap:8px;overflow:auto}
+.vl.has-stage .vl-grid .vl-tile{flex:0 0 150px;aspect-ratio:4/3;height:auto}
+@media (min-width:900px){.vl.has-stage .vl-grid{flex-direction:column;width:220px}.vl.has-stage .vl-grid .vl-tile{flex:0 0 auto;width:100%}}
+.vl-tile{position:relative;background:#231e1c;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:100%;min-height:0;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .15s}
+.vl-tile.talk{outline-color:#F1B93C}
+.vl-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#231e1c}
+.vl-tile.me video{transform:scaleX(-1)}
+.vl-tile .av{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.vl-tile .av span{width:30%;aspect-ratio:1;max-width:96px;border-radius:50%;background:#B62827;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(18px,4vw,36px)}
+.vl-tile .nm{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);display:flex;align-items:center;gap:5px;background:#000a;border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vl-tile .nm svg{width:14px;height:14px;flex:none;stroke:#F06A5F}
+.vl-tile .hd{position:absolute;right:6px;top:6px;background:#F1B93C;color:#121010;border-radius:999px;padding:4px 7px;font-size:16px;line-height:1}
+.vl-tile .tb{color:#F1B93C;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.vl-empty{grid-column:1/-1;text-align:center;color:#b9ada6;padding:20px}
+.vl-bar{flex:none;display:flex;justify-content:center;align-items:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#1b1716;flex-wrap:wrap}
+.vl-b{position:relative;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:#2e2725;cursor:pointer;transition:background .15s}
+.vl-b:hover{background:#3b3331}
+.vl-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vl-b.off{background:#F06A5F;color:#121010}
+.vl-b.on{background:#F1B93C;color:#121010}
+.vl-b.red{background:#B62827;width:64px;border-radius:26px;color:#fff}
+.vl-b .bd{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#F1B93C;color:#121010;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.vl-b .bd[hidden]{display:none}
+.vl-side{width:min(340px,100%);flex:none;display:flex;flex-direction:column;background:#1b1716;border-left:1px solid #2e2725;min-height:0}
+@media (max-width:700px){.vl-side{position:absolute;inset:0 0 auto 0;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:100%;z-index:5}}
+.vl-side header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #2e2725;font-weight:700}
+.vl-side header button{background:none;border:0;cursor:pointer;padding:4px;display:flex}
+.vl-side header svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.vl-scroll{flex:1;overflow:auto;padding:10px 14px}
+.vl-msg{margin:0 0 10px}.vl-msg b{color:#F1B93C;font-size:13px}.vl-msg p{margin:2px 0 0;white-space:pre-wrap;word-wrap:break-word}
+.vl-form{display:flex;gap:6px;padding:10px;border-top:1px solid #2e2725}
+.vl-form input{flex:1;min-width:0;background:#2e2725;border:0;border-radius:10px;padding:10px 12px;color:inherit;font:inherit}
+.vl-form button,.vl-sb{background:#F1B93C;color:#121010;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer}
+.vl-sb.ghost{background:#2e2725;color:#f4ece4}
+.vl-h{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#b9ada6;margin:12px 0 6px}
+.vl-row{display:flex;align-items:center;gap:8px;padding:6px 0}
+.vl-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vl-row .vl-sb{padding:6px 10px;font-size:13px}
+.vl-tog{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.vl-tog input{width:20px;height:20px;accent-color:#F1B93C}
+.vl-toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92%,460px);pointer-events:none}
+.vl-toast div{pointer-events:auto;background:#2e2725;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px #0008;display:flex;align-items:center;gap:10px}
+.vl-toast div span{flex:1}
+.vl-wait{position:absolute;inset:0;z-index:10;background:#121010;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.vl-wait video{width:min(360px,80vw);aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#231e1c;transform:scaleX(-1)}
+.vl-wait h2{margin:0;font-size:22px}.vl-wait p{margin:0;max-width:420px;color:#d8ccc4}
+.vl-dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:vldots 1.4s steps(4) infinite}
+@keyframes vldots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.vl-sound{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;background:#F1B93C;color:#121010;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0008}
+`;
+
+function join(o){
+  const T = STR[o.lang] || STR.en;
+  const root = o.root, isTutor = o.role === "tutor";
+  if(!document.getElementById("vl-css")){ const st = document.createElement("style"); st.id = "vl-css"; st.textContent = CSS; document.head.appendChild(st); }
+  const el = document.createElement("div"); el.className = "vl";
+  el.innerHTML = `
+    <div class="vl-body"><div class="vl-main"><div class="vl-stage" hidden></div><div class="vl-grid"></div></div><aside class="vl-side" hidden></aside></div>
+    <div class="vl-bar">
+      <button type="button" class="vl-b" data-a="mic" title="${esc(T.mic)}" aria-label="${esc(T.mic)}">${svg("mic")}</button>
+      <button type="button" class="vl-b" data-a="cam" title="${esc(T.cam)}" aria-label="${esc(T.cam)}">${svg("cam")}</button>
+      ${navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !isPhone() ? `<button type="button" class="vl-b" data-a="share" title="${esc(T.share)}" aria-label="${esc(T.share)}">${svg("share")}</button>` : ""}
+      ${isTutor ? "" : `<button type="button" class="vl-b" data-a="hand" title="${esc(T.hand)}" aria-label="${esc(T.hand)}">${svg("hand")}</button>`}
+      <button type="button" class="vl-b" data-a="chat" title="${esc(T.chat)}" aria-label="${esc(T.chat)}">${svg("chat")}<i class="bd" hidden></i></button>
+      ${isTutor ? `<button type="button" class="vl-b" data-a="people" title="${esc(T.people)}" aria-label="${esc(T.people)}">${svg("people")}<i class="bd" hidden></i></button>` : ""}
+      <button type="button" class="vl-b red" data-a="leave" title="${esc(T.leave)}" aria-label="${esc(T.leave)}">${svg("leave")}</button>
+    </div>
+    <div class="vl-toast"></div><div class="vl-audio" hidden></div>`;
+  root.appendChild(el);
+  const $ = s => el.querySelector(s);
+  const grid = $(".vl-grid"), stage = $(".vl-stage"), side = $(".vl-side"), toasts = $(".vl-toast"), audioBox = $(".vl-audio");
+
+  let ws = null, me = null, admitted = isTutor, closed = false, wsTries = 0, hand = false;
+  let people = [], waiting = [], lobby = true, panel = null, unread = 0, chatLog = [];
+  let mic = null, camTrack = null, micOn = true, camOn = true;
+  let pub = null, scr = null, cons = null;
+  const tiles = new Map();          // pid -> {el, video, audio, data}
+  const sfuJSON = async (path, method, body) => {
+    const r = await fetch(`${API}/sfu/${path}`, {method, headers:{Authorization:"Bearer " + o.jwt, "content-type":"application/json"}, body: body ? JSON.stringify(body) : undefined});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || j.errorCode) throw new Error(j.errorDescription || j.errorCode || j.error || ("HTTP " + r.status));
+    return j;
+  };
+  const newPC = () => new RTCPeerConnection({bundlePolicy:"max-bundle", iceServers:[{urls:"stun:stun.cloudflare.com:3478"}]});
+  const send = m => { if(ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  const sendState = () => send({t:"st", mic: !!(mic && micOn), cam: !!(camTrack && camOn), hand});
+  function toast(html, ms = 5000, key){
+    if(key){ const old = toasts.querySelector(`[data-k="${key}"]`); if(old) old.remove(); }
+    const d = document.createElement("div"); if(key) d.dataset.k = key; d.innerHTML = html; toasts.appendChild(d);
+    if(ms) setTimeout(() => d.remove(), ms);
+    return d;
+  }
+
+  /* ---------- local media ---------- */
+  async function getMic(){
+    try{ const s = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); return s.getAudioTracks()[0]; }catch(e){ return null; }
+  }
+  async function getCam(){
+    try{ const s = await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:24}, facingMode:"user"}}); return s.getVideoTracks()[0]; }catch(e){ return null; }
+  }
+  async function startLocal(){
+    [mic, camTrack] = await Promise.all([getMic(), getCam()]);
+    if(!mic && !camTrack) toast(esc(T.noMedia), 9000);
+    micOn = !!mic; camOn = !!camTrack;
+    paintButtons();
+  }
+
+  /* ---------- sending: mic + camera ---------- */
+  async function publish(){
+    const pc = newPC();
+    const { sessionId } = await sfuJSON("sessions/new", "POST");
+    const aTx = pc.addTransceiver(mic || "audio", {direction:"sendonly"});
+    const vTx = pc.addTransceiver(camTrack || "video", {direction:"sendonly", sendEncodings:[{maxBitrate:450000, maxFramerate:24}]});
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    const r = await sfuJSON(`sessions/${sessionId}/tracks/new`, "POST", {sessionDescription:{type:"offer", sdp:pc.localDescription.sdp},
+      tracks:[{location:"local", mid:aTx.mid, trackName:sessionId + "-mic"}, {location:"local", mid:vTx.mid, trackName:sessionId + "-cam"}]});
+    await pc.setRemoteDescription(r.sessionDescription);
+    watchPC(pc);
+    pub = {pc, sid:sessionId, aTx, vTx};
+    send({t:"pub", sid:sessionId});
+  }
+
+  /* ---------- sending: shared screen ---------- */
+  async function startShare(){
+    let ds;
+    try{
+      ds = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15, max:30}},
+        audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}, systemAudio:"include", selfBrowserSurface:"exclude", surfaceSwitching:"include"});
+    }catch(e){
+      if(e && e.name === "NotAllowedError") return;
+      try{ ds = await navigator.mediaDevices.getDisplayMedia({video:true}); }catch(e2){ if(!(e2 && e2.name === "NotAllowedError")) toast(esc(T.shareFail)); return; }
+    }
+    const v = ds.getVideoTracks()[0], a = ds.getAudioTracks()[0];
+    try{ v.contentHint = "detail"; if(a) a.contentHint = "music"; }catch(e){}
+    try{
+      const pc = newPC();
+      const { sessionId } = await sfuJSON("sessions/new", "POST");
+      const vTx = pc.addTransceiver(v, {direction:"sendonly", sendEncodings:[{maxBitrate:1500000}]});
+      const aTx = a ? pc.addTransceiver(a, {direction:"sendonly"}) : null;
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+      const tracks = [{location:"local", mid:vTx.mid, trackName:sessionId + "-scr"}];
+      if(aTx) tracks.push({location:"local", mid:aTx.mid, trackName:sessionId + "-sca"});
+      const r = await sfuJSON(`sessions/${sessionId}/tracks/new`, "POST", {sessionDescription:{type:"offer", sdp:pc.localDescription.sdp}, tracks});
+      await pc.setRemoteDescription(r.sessionDescription);
+      scr = {pc, sid:sessionId, stream:ds};
+      v.addEventListener("ended", stopShare);
+      send({t:"scr", sid:sessionId, audio:!!a});
+      if(!a) toast(esc(T.shareNoAudio), 12000);
+    }catch(e){ ds.getTracks().forEach(t => t.stop()); toast(esc(T.shareFail)); }
+    paintButtons(); layout();
+  }
+  function stopShare(){
+    if(!scr) return;
+    const s = scr; scr = null;
+    s.stream.getTracks().forEach(t => t.stop()); try{ s.pc.close(); }catch(e){}
+    send({t:"scr", sid:null});
+    paintButtons(); layout();
+  }
+
+  /* ---------- receiving: everyone else's tracks ---------- */
+  let syncing = false, again = false;
+  function wanted(){
+    const out = [];
+    for(const p of people){
+      if(p.pid === me) continue;
+      if(p.pub){ out.push({key:`${p.pub}/mic`, sid:p.pub, name:p.pub + "-mic", pid:p.pid, kind:"mic"}); out.push({key:`${p.pub}/cam`, sid:p.pub, name:p.pub + "-cam", pid:p.pid, kind:"cam"}); }
+      if(p.scr){ out.push({key:`${p.scr}/scr`, sid:p.scr, name:p.scr + "-scr", pid:p.pid, kind:"scr"}); if(p.scrA) out.push({key:`${p.scr}/sca`, sid:p.scr, name:p.scr + "-sca", pid:p.pid, kind:"sca"}); }
+    }
+    return out;
+  }
+  async function negotiate(r){
+    if(!r.requiresImmediateRenegotiation || !r.sessionDescription) return;
+    await cons.pc.setRemoteDescription(r.sessionDescription);
+    const ans = await cons.pc.createAnswer(); await cons.pc.setLocalDescription(ans);
+    await sfuJSON(`sessions/${cons.sid}/renegotiate`, "PUT", {sessionDescription:{type:"answer", sdp:cons.pc.localDescription.sdp}});
+  }
+  async function sync(){
+    if(closed || !admitted) return;
+    if(syncing){ again = true; return; }
+    syncing = true;
+    try{
+      do{
+        again = false;
+        if(!cons){
+          const pc = newPC();
+          const { sessionId } = await sfuJSON("sessions/new", "POST");
+          cons = {pc, sid:sessionId, subs:new Map(), byMid:new Map()};
+          pc.addEventListener("track", e => { const s = cons && cons.byMid.get(e.transceiver.mid); if(s) attach(s, e.track); });
+          watchPC(pc);
+        }
+        const want = wanted(), keys = new Set(want.map(w => w.key));
+        const drop = [...cons.subs.values()].filter(s => !keys.has(s.key));
+        if(drop.length){
+          for(const s of drop){ cons.subs.delete(s.key); cons.byMid.delete(s.mid); detach(s); }
+          try{ await negotiate(await sfuJSON(`sessions/${cons.sid}/tracks/close`, "PUT", {tracks:drop.map(s => ({mid:s.mid})), force:true})); }catch(e){}
+        }
+        const add = want.filter(w => !cons.subs.has(w.key));
+        if(add.length){
+          const r = await sfuJSON(`sessions/${cons.sid}/tracks/new`, "POST", {tracks:add.map(w => ({location:"remote", sessionId:w.sid, trackName:w.name}))});
+          let failed = false;
+          for(const t of (r.tracks || [])){
+            const w = add.find(x => x.name === t.trackName) || add[(r.tracks || []).indexOf(t)];
+            if(!w) continue;
+            if(t.errorCode || !t.mid){ failed = true; continue; }
+            const s = {...w, mid:t.mid}; cons.subs.set(w.key, s); cons.byMid.set(t.mid, s);
+          }
+          await negotiate(r);
+          if(failed) setTimeout(sync, 3000);     // a track that isn't ready yet: try again shortly
+        }
+      }while(again && !closed);
+    }catch(e){ if(!closed) setTimeout(sync, 2000); }
+    syncing = false;
+  }
+
+  /* ---------- tiles ---------- */
+  function tileFor(pid){
+    let t = tiles.get(pid);
+    if(!t){
+      const d = document.createElement("div"); d.className = "vl-tile";
+      d.innerHTML = `<video autoplay playsinline muted></video><div class="av"><span></span></div><div class="nm"></div>`;
+      t = {el:d, video:d.querySelector("video"), audio:null, saudio:null, data:null};
+      tiles.set(pid, t);
+    }
+    return t;
+  }
+  let stageVideo = null, stageOwner = null;
+  function attach(s, track){
+    if(s.kind === "cam"){ const t = tileFor(s.pid); t.video.srcObject = new MediaStream([track]); }
+    else if(s.kind === "mic" || s.kind === "sca"){
+      const a = document.createElement("audio"); a.autoplay = true; a.srcObject = new MediaStream([track]); a.dataset.k = s.key;
+      audioBox.appendChild(a); playAudio(a);
+      if(s.kind === "mic") speaking(s.pid, track);
+    } else if(s.kind === "scr"){
+      s.track = track; layout();
+    }
+  }
+  function detach(s){
+    audioBox.querySelectorAll("audio").forEach(a => { if(a.dataset.k === s.key){ a.srcObject = null; a.remove(); } });
+    if(s.kind === "scr") layout();
+  }
+  let soundBtn = null;
+  function playAudio(a){
+    const p = a.play();
+    if(p && p.catch) p.catch(() => {
+      if(soundBtn) return;
+      soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.className = "vl-sound"; soundBtn.textContent = T.tapSound;
+      soundBtn.onclick = () => { audioBox.querySelectorAll("audio").forEach(x => x.play().catch(() => {})); soundBtn.remove(); soundBtn = null; };
+      el.appendChild(soundBtn);
+    });
+  }
+  // a yellow frame around whoever is talking
+  let actx = null; const meters = new Map();
+  function speaking(pid, track){
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaStreamSource(new MediaStream([track])), an = actx.createAnalyser(); an.fftSize = 512; src.connect(an);
+      meters.set(pid, {an, buf:new Uint8Array(an.fftSize)});
+    }catch(e){}
+  }
+  const talkTimer = setInterval(() => {
+    for(const [pid, m] of meters){
+      const t = tiles.get(pid); if(!t){ meters.delete(pid); continue; }
+      m.an.getByteTimeDomainData(m.buf); let peak = 0; for(const v of m.buf){ const d = Math.abs(v - 128); if(d > peak) peak = d; }
+      const on = peak > 14 && !(t.data && !t.data.mic);
+      t.el.classList.toggle("talk", on);
+    }
+  }, 200);
+
+  function paintTiles(){
+    const list = admitted ? people : [];
+    const seen = new Set();
+    for(const p of list){
+      const t = tileFor(p.pid); t.data = p; seen.add(p.pid);
+      const self = p.pid === me;
+      t.el.classList.toggle("me", self);
+      if(self && camTrack && t.video.srcObject?.getVideoTracks()[0] !== camTrack) t.video.srcObject = new MediaStream([camTrack]);
+      const camVisible = self ? !!(camTrack && camOn) : p.cam;
+      t.video.style.visibility = camVisible ? "visible" : "hidden";
+      t.el.querySelector(".av").style.display = camVisible ? "none" : "flex";
+      t.el.querySelector(".av span").textContent = (p.name || "?").trim().charAt(0).toUpperCase();
+      t.el.querySelector(".nm").innerHTML = `${p.mic ? "" : svg("micOff")}<span>${esc(p.name)}${self ? ` (${esc(T.you)})` : ""}</span>${p.role === "tutor" ? ` <span class="tb">${esc(T.teacher)}</span>` : ""}`;
+      let hd = t.el.querySelector(".hd");
+      if(p.hand && !hd){ hd = document.createElement("div"); hd.className = "hd"; hd.textContent = "✋"; t.el.appendChild(hd); }
+      if(!p.hand && hd) hd.remove();
+    }
+    for(const [pid, t] of tiles) if(!seen.has(pid)){ t.el.remove(); t.video.srcObject = null; tiles.delete(pid); meters.delete(pid); }
+    // tutor first, then the others in the order they came
+    const order = [...list].sort((a, b) => (b.role === "tutor") - (a.role === "tutor"));
+    order.forEach(p => grid.appendChild(tiles.get(p.pid).el));
+    let em = grid.querySelector(".vl-empty");
+    if(isTutor && list.length <= 1){ if(!em){ em = document.createElement("p"); em.className = "vl-empty"; em.textContent = T.empty; grid.appendChild(em); } }
+    else if(em) em.remove();
+    layout();
+  }
+  function layout(){
+    // big stage: someone's shared screen (yours shows a note instead of a mirror of itself)
+    const sharer = people.find(p => p.scr && p.pid !== me);
+    const sub = sharer && cons && [...cons.subs.values()].find(s => s.kind === "scr" && s.pid === sharer.pid && s.track);
+    const showStage = !!(sub || scr);
+    el.classList.toggle("has-stage", showStage);
+    root.classList.toggle("sharing", showStage);
+    stage.hidden = !showStage;
+    if(sub){
+      if(stageOwner !== sub.key){
+        stage.innerHTML = `<video autoplay playsinline muted></video><div class="vl-zoomv" hidden></div>`;
+        stageVideo = stage.querySelector("video"); stageVideo.srcObject = new MediaStream([sub.track]); stageOwner = sub.key; zoomReset();
+      }
+    } else if(scr){
+      if(stageOwner !== "own"){
+        stage.innerHTML = `<div class="vl-own"><p>${esc(T.sharingYou)}</p><button type="button" class="vl-sb">${esc(T.stopShare)}</button></div>`;
+        stage.querySelector("button").onclick = stopShare; stageOwner = "own"; stageVideo = null;
+      }
+    } else if(stageOwner){ stage.innerHTML = ""; stageOwner = null; stageVideo = null; }
+    const n = grid.querySelectorAll(".vl-tile").length;
+    const w = grid.clientWidth || el.clientWidth, h = grid.clientHeight || el.clientHeight;
+    let best = 1, bestSize = 0;
+    for(let c = 1; c <= Math.max(1, n); c++){
+      const rows = Math.ceil(n / c), tw = (w - (c - 1) * 8) / c, th = (h - (rows - 1) * 8) / rows;
+      const size = Math.min(tw, th * 4 / 3); if(size > bestSize){ bestSize = size; best = c; }
+    }
+    grid.style.setProperty("--cols", best);
+    grid.style.setProperty("--tw", Math.max(120, Math.floor(bestSize)) + "px");
+  }
+  window.addEventListener("resize", layout);
+
+  /* ---------- zoom on the shared screen (pinch / drag / double tap / wheel) ---------- */
+  let z = 1, zx = 0, zy = 0;
+  function zoomApply(){
+    if(!stageVideo) return;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    z = Math.max(1, Math.min(5, z)); zx = Math.min(0, Math.max(W - W * z, zx)); zy = Math.min(0, Math.max(H - H * z, zy));
+    stageVideo.style.transform = z > 1.01 ? `translate(${zx}px,${zy}px) scale(${z})` : "";
+    const lab = stage.querySelector(".vl-zoomv"); if(lab){ lab.hidden = z <= 1.01; lab.textContent = (Math.round(z * 10) / 10) + "×"; }
+  }
+  function zoomAt(nz, fx, fy){ const cx = (fx - zx) / z, cy = (fy - zy) / z; z = Math.max(1, Math.min(5, nz)); zx = fx - cx * z; zy = fy - cy * z; zoomApply(); }
+  function zoomReset(){ z = 1; zx = 0; zy = 0; zoomApply(); }
+  const pts = new Map(); let pinch = null, lastTap = 0;
+  stage.addEventListener("pointerdown", e => { if(!stageVideo) return; stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), z}; }
+    if(pts.size === 1){ const now = Date.now(); if(now - lastTap < 300){ const r = stage.getBoundingClientRect(); if(z > 1.2) zoomReset(); else zoomAt(2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = now; } });
+  stage.addEventListener("pointermove", e => { const p = pts.get(e.pointerId); if(!p || !stageVideo) return;
+    if(pts.size === 1 && z > 1){ zx += e.clientX - p.x; zy += e.clientY - p.y; zoomApply(); }
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2 && pinch){ const [a, b] = [...pts.values()], r = stage.getBoundingClientRect();
+      zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); } });
+  const up = e => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.addEventListener("wheel", e => { if(!stageVideo) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+
+  /* ---------- buttons ---------- */
+  function paintButtons(){
+    const b = a => el.querySelector(`[data-a="${a}"]`);
+    const m = b("mic"); m.classList.toggle("off", !(mic && micOn)); m.innerHTML = svg(mic && micOn ? "mic" : "micOff");
+    const c = b("cam"); c.classList.toggle("off", !(camTrack && camOn)); c.innerHTML = svg(camTrack && camOn ? "cam" : "camOff");
+    const s = b("share"); if(s){ s.classList.toggle("on", !!scr); s.title = scr ? T.stopShare : T.share; }
+    const h = b("hand"); if(h) h.classList.toggle("on", hand);
+    const cb = b("chat").querySelector(".bd"); cb.hidden = !unread || panel === "chat"; cb.textContent = unread;
+    const pb = b("people"); if(pb){ const bd = pb.querySelector(".bd"); bd.hidden = !waiting.length; bd.textContent = waiting.length; }
+  }
+  el.querySelector(".vl-bar").addEventListener("click", async e => {
+    const btn = e.target.closest("[data-a]"); if(!btn) return;
+    const a = btn.dataset.a;
+    if(a === "mic"){
+      if(!mic){ mic = await getMic(); if(!mic){ toast(esc(T.noMedia)); return; } micOn = true; if(pub) await pub.aTx.sender.replaceTrack(mic); }
+      else { micOn = !micOn; mic.enabled = micOn; }
+      sendState();
+    }
+    if(a === "cam"){
+      if(camTrack && camOn){ camOn = false; if(pub) await pub.vTx.sender.replaceTrack(null); camTrack.stop(); camTrack = null; }
+      else { camTrack = await getCam(); if(!camTrack){ toast(esc(T.noMedia)); return; } camOn = true; if(pub) await pub.vTx.sender.replaceTrack(camTrack); }
+      sendState(); paintTiles();
+    }
+    if(a === "share"){ if(scr) stopShare(); else await startShare(); }
+    if(a === "hand"){ hand = !hand; sendState(); }
+    if(a === "chat" || a === "people"){ panel = panel === a ? null : a; if(panel === "chat") unread = 0; paintPanel(); }
+    if(a === "leave") return leave("left");
+    paintButtons();
+  });
+
+  /* ---------- side panel: chat, people ---------- */
+  function paintPanel(){
+    side.hidden = !panel;
+    if(!panel){ layout(); paintButtons(); return; }
+    if(panel === "chat"){
+      if(!side.querySelector(".vl-form")){
+        side.innerHTML = `<header>${esc(T.chat)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll"></div>
+          <form class="vl-form"><input maxlength="500" placeholder="${esc(T.msgPh)}" aria-label="${esc(T.msgPh)}"><button type="submit">${esc(T.send)}</button></form>`;
+        side.querySelector("header button").onclick = () => { panel = null; paintPanel(); };
+        side.querySelector("form").onsubmit = ev => { ev.preventDefault(); const i = side.querySelector("input"); if(i.value.trim()){ send({t:"chat", text:i.value}); i.value = ""; } };
+      }
+      const sc = side.querySelector(".vl-scroll");
+      sc.innerHTML = chatLog.map(m => `<div class="vl-msg"><b>${esc(m.from)}${m.role === "tutor" ? " · " + esc(T.teacher) : ""}</b><p>${esc(m.text)}</p></div>`).join("");
+      sc.scrollTop = sc.scrollHeight;
+    } else {
+      side.innerHTML = `<header>${esc(T.people)}<button type="button" aria-label="×">${svg("close")}</button></header><div class="vl-scroll">
+        ${waiting.length ? `<div class="vl-h">${esc(T.waiting)} (${waiting.length})</div>
+          ${waiting.map(w => `<div class="vl-row"><span>${esc(w.name)}</span><button type="button" class="vl-sb" data-admit="${esc(w.pid)}">${esc(T.admit)}</button><button type="button" class="vl-sb ghost" data-deny="${esc(w.pid)}">${esc(T.deny)}</button></div>`).join("")}
+          ${waiting.length > 1 ? `<button type="button" class="vl-sb" data-admit="*">${esc(T.admitAll)}</button>` : ""}` : ""}
+        <div class="vl-h">${esc(T.inLesson)} (${people.length})</div>
+        ${people.map(p => `<div class="vl-row"><span>${p.hand ? "✋ " : ""}${esc(p.name)}${p.pid === me ? ` (${esc(T.you)})` : ""}</span>${p.role === "tutor" ? "" :
+          `${p.mic ? `<button type="button" class="vl-sb ghost" data-mute="${esc(p.pid)}">${esc(T.mute)}</button>` : ""}<button type="button" class="vl-sb ghost" data-kick="${esc(p.pid)}">${esc(T.remove)}</button>`}</div>`).join("")}
+        <div class="vl-h"></div>
+        <button type="button" class="vl-sb ghost" data-mute="*">${esc(T.muteAll)}</button>
+        <label class="vl-tog"><span>${esc(T.lobby)}</span><input type="checkbox" ${lobby ? "checked" : ""}></label>
+      </div>`;
+      side.querySelector("header button").onclick = () => { panel = null; paintPanel(); };
+      side.querySelector(".vl-scroll").onclick = ev => {
+        const b = ev.target.closest("button"); if(!b) return;
+        if(b.dataset.admit) send({t:"admit", pid:b.dataset.admit});
+        if(b.dataset.deny) send({t:"deny", pid:b.dataset.deny});
+        if(b.dataset.kick) send({t:"kick", pid:b.dataset.kick});
+        if(b.dataset.mute) send({t:"mute", pid:b.dataset.mute});
+      };
+      side.querySelector("input[type=checkbox]").onchange = ev => send({t:"lobby", on:ev.target.checked});
+    }
+    layout(); paintButtons();
+  }
+
+  /* ---------- waiting screen (students) ---------- */
+  let waitEl = null;
+  function showWait(tutorHere){
+    if(!waitEl){
+      waitEl = document.createElement("div"); waitEl.className = "vl-wait";
+      waitEl.innerHTML = `<video autoplay playsinline muted></video><h2 class="vl-dots"></h2><p></p><button type="button" class="vl-sb ghost">${esc(T.leave)}</button>`;
+      waitEl.querySelector("button").onclick = () => leave("left");
+      el.appendChild(waitEl);
+    }
+    const v = waitEl.querySelector("video");
+    if(camTrack){ v.srcObject = new MediaStream([camTrack]); v.hidden = false; } else v.hidden = true;
+    waitEl.querySelector("h2").textContent = T.waitT;
+    waitEl.querySelector("p").textContent = tutorHere ? T.waitTutor : T.waitNoTutor;
+  }
+  function hideWait(){ if(waitEl){ waitEl.remove(); waitEl = null; } }
+
+  /* ---------- the room connection ---------- */
+  let cid = ""; try{ cid = localStorage.getItem("vs-live-cid") || ""; if(!cid){ cid = crypto.randomUUID(); localStorage.setItem("vs-live-cid", cid); } }catch(e){ cid = crypto.randomUUID(); }
+  let knownWaiting = new Set();
+  function connect(){
+    ws = new WebSocket(`${API.replace(/^http/, "ws")}/room/${encodeURIComponent(o.room)}?t=${encodeURIComponent(o.jwt)}`);
+    let ping = 0;
+    ws.onopen = () => { wsTries = 0; ws.send(JSON.stringify({t:"hello", name:o.name, cid})); ping = setInterval(() => { try{ ws.send("ping"); }catch(e){} }, 20000); toasts.querySelector('[data-k="net"]')?.remove(); };
+    ws.onmessage = async ev => {
+      if(ev.data === "pong") return;
+      let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+      if(m.t === "you"){
+        me = m.pid;
+        const was = admitted; admitted = !!m.admitted;
+        if(admitted){
+          hideWait();
+          if(!pub){ try{ await publish(); }catch(e){ toast(esc(T.failed), 8000); } }
+          else send({t:"pub", sid:pub.sid});
+          if(scr) send({t:"scr", sid:scr.sid, audio:scr.stream.getAudioTracks().length > 0});
+          sendState();
+          if(!was) sync();
+        } else showWait(false);
+      }
+      if(m.t === "wait"){ admitted = false; showWait(m.tutorHere); }
+      if(m.t === "roster"){
+        people = m.people || []; me = m.you || me;
+        if(isTutor){
+          const w = m.waiting || []; lobby = m.lobby !== false;
+          for(const x of w) if(!knownWaiting.has(x.pid)){
+            const d = toast(`<span>${esc(T.isWaiting(x.name))}</span><button type="button" class="vl-sb">${esc(T.admit)}</button>`, 20000, "w" + x.pid);
+            d.querySelector("button").onclick = () => { send({t:"admit", pid:x.pid}); d.remove(); };
+          }
+          knownWaiting = new Set(w.map(x => x.pid));
+          toasts.querySelectorAll('[data-k^="w"]').forEach(d => { if(!knownWaiting.has(d.dataset.k.slice(1))) d.remove(); });
+          waiting = w;
+        }
+        paintTiles(); if(panel === "people") paintPanel(); paintButtons();
+        sync();
+      }
+      if(m.t === "chat"){
+        chatLog.push(m); if(chatLog.length > 200) chatLog.shift();
+        if(panel === "chat") paintPanel();
+        else { unread++; paintButtons(); toast(`<span><b>${esc(m.from)}:</b> ${esc(m.text.slice(0, 120))}</span>`, 5000); }
+      }
+      if(m.t === "mute" && mic && micOn){ micOn = false; mic.enabled = false; sendState(); paintButtons(); toast(esc(T.mutedByTutor)); }
+      if(m.t === "kicked") leave("kicked");
+      if(m.t === "denied") leave("denied");
+    };
+    ws.onclose = () => {
+      clearInterval(ping);
+      if(closed) return;
+      toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
+      setTimeout(connect, Math.min(8000, 500 * 2 ** wsTries++));
+    };
+  }
+  // a broken media connection: start the media part again (room connection stays)
+  let restarting = false;
+  function watchPC(pc){
+    let t = 0;
+    pc.addEventListener("connectionstatechange", () => {
+      if(closed) return;
+      if(pc.connectionState === "failed") restartMedia();
+      if(pc.connectionState === "disconnected"){ clearTimeout(t); t = setTimeout(() => { if(pc.connectionState === "disconnected") restartMedia(); }, 6000); }
+    });
+  }
+  async function restartMedia(){
+    if(restarting || closed) return; restarting = true;
+    toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
+    try{
+      if(pub){ try{ pub.pc.close(); }catch(e){} pub = null; }
+      if(cons){ try{ cons.pc.close(); }catch(e){} cons = null; }
+      if(scr) stopShare();
+      audioBox.innerHTML = ""; meters.clear();
+      await sleep(500);
+      await publish(); sendState(); await sync();
+      toasts.querySelector('[data-k="net"]')?.remove();
+    }catch(e){ setTimeout(() => { restarting = false; restartMedia(); }, 3000); return; }
+    restarting = false;
+  }
+
+  function leave(reason){
+    if(closed) return; closed = true;
+    clearInterval(talkTimer); window.removeEventListener("resize", layout);
+    try{ ws && ws.close(1000); }catch(e){}
+    for(const x of [pub, scr, cons]) if(x) try{ x.pc.close(); }catch(e){}
+    if(scr) scr.stream.getTracks().forEach(t => t.stop());
+    if(mic) mic.stop(); if(camTrack) camTrack.stop();
+    try{ actx && actx.close(); }catch(e){}
+    el.remove();
+    o.onLeave && o.onLeave(reason);
+  }
+
+  (async () => {
+    await startLocal();
+    if(!isTutor) showWait(true);
+    connect();
+  })();
+
+  return {
+    leave: () => leave("left"),
+    chat: text => send({t:"chat", text}),
+    _debug: () => ({pub, scr, cons}),
+  };
+}
+
+window.VerbaLive = { join, API, text: (lang, k) => (STR[lang] || STR.en)[k] || "" };
+})();

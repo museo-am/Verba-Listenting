@@ -481,13 +481,24 @@ function renderLive(box, msg){
     catch(x){ btn.disabled = false; renderLive(box); const m = box.querySelector(".rowmsg"); m.hidden = false; m.className = "rowmsg bad"; m.textContent = t("liveLoadErr"); }
   };
 }
-let jitsiApi = null;
+let jitsiApi = null, liveCall = null;
+/* our own video window (Cloudflare Realtime, live.js): for now only with ?cf=1 (remembered in this browser) */
+const LIVE_JS = "live.js?v=ce7ec681";
+function liveCF(){ try{ if(/[?&]cf=1\b/.test(location.search)) localStorage.setItem("vs-live-cf", "1"); if(/[?&]cf=0\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") === "1"; }catch(e){ return /[?&]cf=1\b/.test(location.search); } }
+function loadLive(){
+  if(window.VerbaLive) return Promise.resolve();
+  return new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = LIVE_JS; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
+}
+function callChat(text){
+  try{ if(liveCall) liveCall.chat(text); else if(jitsiApi) jitsiApi.executeCommand("sendChatMessage", text); }catch(e){}
+}
 function loadJitsi(appId){
   if(window.JitsiMeetExternalAPI) return Promise.resolve();
   return new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = `https://8x8.vc/${appId}/external_api.js`; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
 }
 function endCall(){
   if(rec && rec.state !== "inactive") rec.stop();
+  if(liveCall){ const c = liveCall; liveCall = null; try{ c.leave(); }catch(e){} }
   if(jitsiApi){ try{ jitsiApi.dispose(); }catch(e){} jitsiApi = null; }
   document.getElementById("callbox")?.remove(); document.body.classList.remove("in-call");
 }
@@ -538,7 +549,7 @@ function recButton(box){
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
       say(t("recSaved"), 6000);
-      try{ jitsiApi && jitsiApi.executeCommand("sendChatMessage", t("recEnd")); }catch(e){}
+      callChat(t("recEnd"));
     };
     disp.getVideoTracks()[0].addEventListener("ended", () => { if(rec && rec.state === "recording") rec.stop(); });
     rec.start(1000);
@@ -546,13 +557,26 @@ function recButton(box){
     tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); clock.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }, 500);
     const chromish = /Chrome|Edg\//.test(navigator.userAgent) && !/OPR\//.test(navigator.userAgent);
     say(disp.getAudioTracks().length ? "" : t(chromish ? "recNoAudio" : "recNoAudioSafari"), disp.getAudioTracks().length ? 0 : 15000);
-    try{ jitsiApi && jitsiApi.executeCommand("sendChatMessage", t("recNotice")); }catch(e){}
+    callChat(t("recNotice"));
   };
 }
 window.addEventListener("beforeunload", e => { if(rec && rec.state === "recording"){ e.preventDefault(); e.returnValue = ""; } });
 
 async function startCall(){
   const L = session.live;
+  if(liveCF()){
+    await loadLive();
+    const jwt = await signJaas(tutorPass());
+    const box = document.createElement("div"); box.id = "callbox";
+    document.body.appendChild(box); document.body.classList.add("in-call");
+    liveCall = VerbaLive.join({root:box, room:L.room, jwt, name:session.username, role:"tutor", lang: ["hy","es","en"].includes(lang) ? lang : "en",
+      onLeave: () => { liveCall = null; endCall(); if(section==="live") renderLive(document.getElementById("sec"), t("liveLeft")); }});
+    recButton(box);
+    const clogo = document.createElement("div"); clogo.className = "clogo"; clogo.setAttribute("aria-hidden", "true");
+    clogo.innerHTML = '<img src="/img/logo.png" alt=""><span>Verba<b>.</b>School</span>'; box.appendChild(clogo);
+    box.classList.add("has-rec");
+    return;
+  }
   await loadJitsi(L.appId);
   const jwt = await signJaas(tutorPass());
   const box = document.createElement("div"); box.id = "callbox";
