@@ -86,7 +86,7 @@ export default {
     if (url.pathname === "/check") {
       const r = await checkPass(env, url.searchParams.get("t"));
       const roomOk = r.pass ? !!env.ROOMS : null;
-      return cors(env, req, json({ ok: !!r.pass, why: r.why || null, kid: r.kid || null, room: r.pass ? r.pass.room : null, tutor: r.pass ? r.pass.tutor : null, rooms: roomOk, sfu: !!(env.REALTIME_SFU_APP_ID && env.REALTIME_SFU_BEARER_TOKEN), origin: req.headers.get("Origin") || null, originOk: !!allowedOrigin(env, req.headers.get("Origin")) }));
+      return cors(env, req, json({ ok: !!r.pass, why: r.why || null, kid: r.kid || null, room: r.pass ? r.pass.room : null, tutor: r.pass ? r.pass.tutor : null, rooms: roomOk, sfu: !!(env.REALTIME_SFU_APP_ID && env.REALTIME_SFU_BEARER_TOKEN), origin: req.headers.get("Origin") || null, originOk: !!allowedOrigin(env, req.headers.get("Origin")), settings: Object.keys(env).sort() }));
     }
 
     // WebSocket to the lesson room
