@@ -109,6 +109,7 @@ const CSS = `
 .vl-b.off{background:#F06A5F;color:#121010}
 .vl-b.on{background:#F1B93C;color:#121010}
 .vl-b.red{background:#B62827;width:64px;border-radius:26px;color:#fff}
+@media (max-width:480px){.vl-bar{gap:4px;padding-left:6px;padding-right:6px}.vl-b{width:42px;height:42px}.vl-b svg{width:20px;height:20px}.vl-b.red{width:52px}}
 .vl-b .bd{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#F1B93C;color:#121010;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .vl-b .bd[hidden]{display:none}
 .vl-side{width:min(340px,100%);flex:none;display:flex;flex-direction:column;background:#1b1716;border-left:1px solid #2e2725;min-height:0}
@@ -143,7 +144,8 @@ const CSS = `
 .vl-tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vl-tools .dot{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
 @media (max-width:700px){.vl-tools{left:4px;padding:4px;gap:2px}.vl-tools button{width:34px;height:34px}.vl-tools svg{width:18px;height:18px}.vl-tools .dot{width:16px;height:16px}}
-.vl-tin{position:absolute;z-index:5;min-width:160px;background:#121010e6;color:#fff;border:2px solid #F1B93C;border-radius:8px;padding:6px 8px;font:16px system-ui,sans-serif}
+.vl-tin{position:absolute;z-index:5;box-sizing:border-box;background:#121010d9;color:#fff;border:0;outline:1px dashed #ffffff80;outline-offset:2px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;margin:0}
+.vl-tin::placeholder{color:#ffffff80}
 .vl-own-stop{position:absolute;right:10px;bottom:10px;z-index:4}
 .vl-player{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:8px;background:#2e2725;border-radius:999px;padding:6px 10px 6px 6px;box-shadow:0 8px 24px #0008;max-width:calc(100% - 20px)}
 .vl-player button{width:36px;height:36px;border:0;border-radius:50%;background:#F1B93C;color:#121010;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
@@ -550,6 +552,18 @@ function join(o){
     return {x: r.left - sr.left + (r.width - w) / 2, y: r.top - sr.top + (r.height - h) / 2, w, h};
   }
   function toPic(cx, cy){ const p = picRect(); if(!p) return null; const sr = stage.getBoundingClientRect(); return [(cx - sr.left - p.x) / p.w, (cy - sr.top - p.y) / p.h]; }
+  // text labels: size follows the shared picture, so a label covers the same spot on every screen
+  const labelGeom = p => { const fs = Math.round(Math.min(26, Math.max(13, p.h * 0.032))); return {fs, padX: Math.round(fs * 0.55), padY: Math.round(fs * 0.32), maxW: Math.max(120, p.w * 0.42), lh: Math.round(fs * 1.25)}; };
+  function wrapLines(g, txt, maxW){
+    const out = []; let line = "";
+    for(const w of txt.split(/\s+/)){
+      const t = line ? line + " " + w : w;
+      if(g.measureText(t).width <= maxW || !line) line = t; else { out.push(line); line = w; }
+      while(g.measureText(line).width > maxW && line.length > 1){ let k = line.length - 1; while(k > 1 && g.measureText(line.slice(0, k)).width > maxW) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+    }
+    if(line) out.push(line);
+    return out.slice(0, 6);
+  }
   function inkApply(op){
     if(op.k === "x"){ inkOps.clear(); }
     else if(op.k === "u"){ inkOps.delete(op.by + "|" + op.id); }
@@ -557,7 +571,7 @@ function join(o){
       const key = op.by + "|" + op.id; let st = inkOps.get(key);
       if(!st){ st = {k:"s", c:op.c, pts:[]}; inkOps.set(key, st); }
       for(let i = 0; i + 1 < op.p.length; i += 2) st.pts.push([op.p[i], op.p[i + 1]]);
-    } else if(op.k === "t"){ inkOps.set(op.by + "|" + op.id, {k:"t", c:op.c, x:op.x, y:op.y, txt:op.txt}); }
+    } else if(op.k === "t"){ inkOps.set(op.by + "|" + op.id, {k:"t", by:op.by, c:op.c, x:op.x, y:op.y, txt:op.txt}); }
     inkDraw();
   }
   function inkDraw(){
@@ -576,13 +590,24 @@ function join(o){
           if(o.pts.length === 1) g.lineTo(p.x + o.pts[0][0] * p.w + 0.1, p.y + o.pts[0][1] * p.h);
           g.stroke();
         } else if(o.k === "t"){
-          const fs = Math.max(15, p.h * 0.055); g.font = `700 ${fs}px system-ui,sans-serif`; g.textBaseline = "top";
-          const X = p.x + o.x * p.w, Y = p.y + o.y * p.h;
-          g.lineWidth = Math.max(3, fs / 5); g.strokeStyle = "#000000cc"; g.strokeText(o.txt, X, Y); g.fillStyle = o.c; g.fillText(o.txt, X, Y);
+          const L = labelGeom(p); g.font = `600 ${L.fs}px system-ui,-apple-system,"Segoe UI",sans-serif`; g.textBaseline = "top";
+          const lines = wrapLines(g, o.txt, L.maxW - 2 * L.padX);
+          const w = Math.max(...lines.map(l => g.measureText(l).width)) + 2 * L.padX, h = lines.length * L.lh + 2 * L.padY;
+          let X = p.x + o.x * p.w, Y = p.y + o.y * p.h;
+          X = Math.min(X, p.x + p.w - w); X = Math.max(X, p.x); Y = Math.min(Y, p.y + p.h - h); Y = Math.max(Y, p.y);
+          // who wrote it, small, just above the label
+          const who = (people.find(q => q.pid === o.by) || {}).name;
+          if(who){ g.font = `600 ${Math.round(L.fs * 0.62)}px system-ui,sans-serif`; g.fillStyle = "#000000a0"; const nw = g.measureText(who).width + 10, nh = Math.round(L.fs * 0.62) + 6;
+            const ny = Y - nh - 2 >= p.y ? Y - nh - 2 : Y + h + 2; g.beginPath(); rrect(g, X, ny, nw, nh, 4); g.fill(); g.fillStyle = "#ffffffd0"; g.fillText(who, X + 5, ny + 3); }
+          g.font = `600 ${L.fs}px system-ui,-apple-system,"Segoe UI",sans-serif`;
+          g.fillStyle = "#121010d9"; g.beginPath(); rrect(g, X, Y, w, h, Math.round(L.fs * 0.45)); g.fill();
+          g.fillStyle = o.c; g.fillRect(X, Y + 4, 3, h - 8);
+          lines.forEach((l, i) => g.fillText(l, X + L.padX, Y + L.padY + i * L.lh + Math.round(L.fs * 0.1)));
         }
       }
     });
   }
+  function rrect(g, x, y, w, h, r){ g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function inkSend(op){ inkApply({...op, by: me}); send({t:"ink", op}); }
   function flushStroke(end){
     if(!curStroke) return;
@@ -621,10 +646,12 @@ function join(o){
   }
   function e2stop(x){ for(const ev of ["pointerdown", "pointermove", "pointerup", "wheel"]) x.addEventListener(ev, e => e.stopPropagation()); }
   function textAt(cx, cy){
-    const q = toPic(cx, cy); if(!q) return;
-    const sr = stage.getBoundingClientRect(), inp = document.createElement("input");
+    const q = toPic(cx, cy), p = picRect(); if(!q || !p) return;
+    const L = labelGeom(p), inp = document.createElement("input");
+    // keep the box inside the picture, and store the place where the box really is
+    q[0] = Math.min(Math.max(0, q[0]), Math.max(0, 1 - L.maxW / p.w)); q[1] = Math.min(Math.max(0, q[1]), Math.max(0, 1 - (L.lh + 2 * L.padY) / p.h));
     inp.className = "vl-tin"; inp.maxLength = 200; inp.placeholder = T.typeHere; inp.style.color = color;
-    inp.style.left = Math.min(cx - sr.left, sr.width - 180) + "px"; inp.style.top = Math.min(cy - sr.top, sr.height - 44) + "px";
+    inp.style.cssText += `;left:${p.x + q[0] * p.w}px;top:${p.y + q[1] * p.h}px;width:${L.maxW}px;font-size:${L.fs}px;line-height:${L.lh}px;padding:${L.padY}px ${L.padX}px;border-left:3px solid ${color};border-radius:${Math.round(L.fs * 0.45)}px`;
     e2stop(inp); stage.appendChild(inp); setTimeout(() => inp.focus(), 0);
     let done = false;
     const finish = ok => { if(done) return; done = true; const v = inp.value.trim(); inp.remove(); if(ok && v) inkSend({k:"t", id:myId(), c:color, x:q[0], y:q[1], txt:v}); };
@@ -890,7 +917,7 @@ function join(o){
           toasts.querySelectorAll('[data-k^="w"]').forEach(d => { if(!knownWaiting.has(d.dataset.k.slice(1))) d.remove(); });
           waiting = w;
         }
-        paintTiles(); if(panel === "people") paintPanel(); paintButtons(); audioNote();
+        paintTiles(); if(panel === "people") paintPanel(); paintButtons(); audioNote(); inkDraw();
         sync();
       }
       if(m.t === "ink" && m.op) inkApply(m.op);
