@@ -651,10 +651,17 @@ function join(o){
     // keep the box inside the picture, and store the place where the box really is
     q[0] = Math.min(Math.max(0, q[0]), Math.max(0, 1 - L.maxW / p.w)); q[1] = Math.min(Math.max(0, q[1]), Math.max(0, 1 - (L.lh + 2 * L.padY) / p.h));
     inp.className = "vl-tin"; inp.maxLength = 200; inp.placeholder = T.typeHere; inp.style.color = color;
-    inp.style.cssText += `;left:${p.x + q[0] * p.w}px;top:${p.y + q[1] * p.h}px;width:${L.maxW}px;font-size:${L.fs}px;line-height:${L.lh}px;padding:${L.padY}px ${L.padX}px;border-left:3px solid ${color};border-radius:${Math.round(L.fs * 0.45)}px`;
-    e2stop(inp); stage.appendChild(inp); setTimeout(() => inp.focus(), 0);
+    // the box follows the picture: on phones the keyboard shrinks the screen and moves the picture while you type
+    const place = () => { const r = picRect(); if(!r) return; const G = labelGeom(r);
+      inp.style.cssText = `color:${color};left:${r.x + q[0] * r.w}px;top:${r.y + q[1] * r.h}px;width:${G.maxW}px;font-size:${G.fs}px;line-height:${G.lh}px;padding:${G.padY}px ${G.padX}px;border-left:3px solid ${color};border-radius:${Math.round(G.fs * 0.45)}px`; };
+    place();
+    const vv = window.visualViewport, ro = window.ResizeObserver ? new ResizeObserver(place) : null;
+    if(ro) ro.observe(stage); window.addEventListener("resize", place); if(vv) vv.addEventListener("resize", place);
+    e2stop(inp); stage.appendChild(inp); setTimeout(() => inp.focus({preventScroll: true}), 0);
     let done = false;
-    const finish = ok => { if(done) return; done = true; const v = inp.value.trim(); inp.remove(); if(ok && v) inkSend({k:"t", id:myId(), c:color, x:q[0], y:q[1], txt:v}); };
+    const finish = ok => { if(done) return; done = true;
+      if(ro) ro.disconnect(); window.removeEventListener("resize", place); if(vv) vv.removeEventListener("resize", place);
+      const v = inp.value.trim(); inp.remove(); if(ok && v) inkSend({k:"t", id:myId(), c:color, x:q[0], y:q[1], txt:v}); };
     inp.onkeydown = e => { if(e.key === "Enter") finish(true); if(e.key === "Escape") finish(false); };
     inp.onblur = () => finish(true);
   }
