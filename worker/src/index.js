@@ -226,6 +226,11 @@ export class LessonRoom {
       return this.broadcast();
     }
     if (m.t === "aud" && a.role === "tutor") { a.aud = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; a.audT = a.aud ? clean(m.title, 80) : ""; save(); return this.broadcast(); }
+    if (m.t === "hp" && a.admitted && a.role !== "tutor") {
+      const rx = {}; if (m.rx && typeof m.rx === "object") for (const k of Object.keys(m.rx).slice(0, 50)) rx[String(k).slice(0, 20)] = !!m.rx[k];
+      for (const p of this.people()) if (p.a.role === "tutor") this.send(p.ws, { t: "hp", pid: a.pid, rx, blocked: !!m.blocked });
+      return;
+    }
     if (m.t === "ink" && a.admitted && m.op && typeof m.op === "object") {
       const o = m.op, num = (v) => typeof v === "number" && isFinite(v) ? Math.round(Math.min(1.5, Math.max(-0.5, v)) * 10000) / 10000 : 0;
       const col = typeof o.c === "string" && /^#[0-9a-fA-F]{6}$/.test(o.c) ? o.c : "#F1B93C";
