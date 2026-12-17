@@ -164,7 +164,7 @@ const CSS = `
 .vl-bgt.blur{background:linear-gradient(135deg,#6b5a52,#2e2725)}.vl-bgt.blur i{position:absolute;inset:18% 30%;border-radius:50% 50% 10px 10px;background:#cdbdb3;filter:blur(1px)}
 .vl-bgt.blur2 i{filter:blur(0);box-shadow:0 0 0 30px #00000040}
 .vl-bgt input{display:none}
-.vl-sound{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;background:#F1B93C;color:#121010;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0008}
+.vl-sound{position:absolute;inset:0;z-index:15;margin:auto;width:min(86%,360px);height:max-content;background:#F1B93C;color:#121010;border:0;border-radius:20px;padding:22px 20px;font-weight:800;font-size:19px;cursor:pointer;box-shadow:0 0 0 100vmax #000a,0 8px 24px #0008}
 `;
 
 let active = null;     // one lesson per page: joining again closes the previous one
@@ -206,6 +206,14 @@ function join(o){
   };
   const newPC = () => new RTCPeerConnection({bundlePolicy:"max-bundle", iceServers:[{urls:"stun:stun.cloudflare.com:3478"}]});
   const send = m => { if(ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  const t0 = Date.now(), logQ = [];
+  const ua = (() => { const u = navigator.userAgent; const os = /iPhone|iPad/.test(u) ? "iOS" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "other";
+    const br = /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /CriOS|Chrome\//.test(u) ? "Chrome" : /FxiOS|Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "other";
+    const inapp = /Instagram|FBAN|FBAV|Telegram|WhatsApp|Line\//.test(u) ? " in-app" : ""; return os + " " + br + inapp; })();
+  function logEv(ev, extra){
+    const m = {ev, s: Math.round((Date.now() - t0) / 1000), ...(extra || {})};
+    if(ws && ws.readyState === 1) send({t:"log", e:m}); else if(logQ.length < 30) logQ.push(m);
+  }
   const sendState = () => send({t:"st", mic: !!(mic && micOn), cam: !!(camTrack && camOn), hand});
   function toast(html, ms = 5000, key){
     if(key){ const old = toasts.querySelector(`[data-k="${key}"]`); if(old) old.remove(); }
@@ -245,7 +253,7 @@ function join(o){
     const r = await sfuJSON(`sessions/${sessionId}/tracks/new`, "POST", {sessionDescription:{type:"offer", sdp:pc.localDescription.sdp},
       tracks:[{location:"local", mid:aTx.mid, trackName:sessionId + "-mic"}, {location:"local", mid:vTx.mid, trackName:sessionId + "-cam"}]});
     await pc.setRemoteDescription(r.sessionDescription);
-    watchPC(pc);
+    watchPC(pc, "send");
     pub = {pc, sid:sessionId, aTx, vTx};
     send({t:"pub", sid:sessionId});
   }
@@ -305,6 +313,13 @@ function join(o){
     const ans = await cons.pc.createAnswer(); await cons.pc.setLocalDescription(ans);
     await sfuJSON(`sessions/${cons.sid}/renegotiate`, "PUT", {sessionDescription:{type:"answer", sdp:cons.pc.localDescription.sdp}});
   }
+  const badSubs = new Set();   // keys the sound check found silent: closed and pulled again by sync
+  function dropCons(){
+    if(!cons) return;
+    for(const sub of cons.subs.values()) detach(sub);
+    try{ cons.pc.close(); }catch(e){}
+    cons = null; meters.clear();
+  }
   async function sync(){
     if(closed || !admitted) return;
     if(syncing){ again = true; return; }
@@ -312,12 +327,17 @@ function join(o){
     try{
       do{
         again = false;
+        if(cons && badSubs.size){
+          const bad = [...badSubs].map(k => cons.subs.get(k)).filter(Boolean); badSubs.clear();
+          for(const b of bad){ cons.subs.delete(b.key); cons.byMid.delete(b.mid); detach(b); }
+          if(bad.length) try{ await negotiate(await sfuJSON(`sessions/${cons.sid}/tracks/close`, "PUT", {tracks:bad.map(b => ({mid:b.mid})), force:true})); }catch(e){}
+        }
         if(!cons){
           const pc = newPC();
           const { sessionId } = await sfuJSON("sessions/new", "POST");
           cons = {pc, sid:sessionId, subs:new Map(), byMid:new Map()};
           pc.addEventListener("track", e => { const s = cons && cons.byMid.get(e.transceiver.mid); if(s) attach(s, e.track); });
-          watchPC(pc);
+          watchPC(pc, "receive");
         }
         const want = wanted(), keys = new Set(want.map(w => w.key));
         const drop = [...cons.subs.values()].filter(s => !keys.has(s.key));
@@ -333,51 +353,58 @@ function join(o){
             const w = add.find(x => x.name === t.trackName) || add[(r.tracks || []).indexOf(t)];
             if(!w) continue;
             if(t.errorCode || !t.mid){ failed = true; continue; }
-            const s = {...w, mid:t.mid}; cons.subs.set(w.key, s); cons.byMid.set(t.mid, s);
+            const s = {...w, mid:t.mid, at:Date.now()}; cons.subs.set(w.key, s); cons.byMid.set(t.mid, s);
           }
           await negotiate(r);
           if(failed) setTimeout(sync, 3000);     // a track that isn't ready yet: try again shortly
         }
       }while(again && !closed);
-    }catch(e){ if(!closed) setTimeout(sync, 2000); }
+    }catch(e){
+      // half-done changes leave tracks that never play: start the receiving side again from scratch
+      logEv("sync-error", {msg: String(e && e.message || e).slice(0, 120)});
+      dropCons();
+      if(!closed) setTimeout(sync, 1500);
+    }
     syncing = false;
+    bindTracks();
   }
 
   /* ---------- sound check: is sound really flowing? ----------
      Every 4 s: are the teacher's (and everyone's) microphone packets arriving, is my own mic sending?
      Nothing arriving for ~12 s from someone whose mic is on: pull their sound again, then rebuild the
      connection. The result goes to the teacher, who sees in the people panel who can't hear them. */
-  const health = {rx: new Map(), tx: 0, txStill: 0, tries: new Map()};
+  const health = {rx: new Map(), tx: 0, txStill: 0, tries: new Map(), lastRestart: 0};
   const healthTimer = setInterval(async () => {
     if(closed || !admitted) return;
     const report = {};
     try{
-      if(cons){
-        const st = await cons.pc.getStats(), bytes = new Map();
-        st.forEach(r => { if(r.type === "inbound-rtp" && r.kind === "audio") bytes.set(r.mid, r.bytesReceived || 0); });
-        for(const sub of cons.subs.values()){
+      if(cons && cons.pc.connectionState === "connected" && !syncing){
+        for(const sub of [...cons.subs.values()]){
           if(sub.kind !== "mic") continue;
           const who = people.find(x => x.pid === sub.pid); if(!who) continue;
-          const b = bytes.get(sub.mid) || 0, h = health.rx.get(sub.key) || {b: 0, still: 0};
+          const tr = cons.pc.getTransceivers().find(x => x.mid === sub.mid); if(!tr) continue;
+          let b = 0; (await tr.receiver.getStats()).forEach(r => { if(r.type === "inbound-rtp") b = Math.max(b, r.bytesReceived || 0); });
+          if(Date.now() - (sub.at || 0) < 15000){ const h0 = health.rx.get(sub.key) || {b: 0, still: 0}; if(!h0.first && b > 0){ h0.first = true; logEv("first-audio", {from: who.role, after: Math.round((Date.now() - (sub.at || t0)) / 1000)}); } h0.b = b; health.rx.set(sub.key, h0); report[sub.pid] = true; continue; }   // give a new track time to start
+          const h = health.rx.get(sub.key) || {b: 0, still: 0};
+          if(!h.first && b > 0){ h.first = true; logEv("first-audio", {from: who.role, after: Math.round((Date.now() - (sub.at || t0)) / 1000)}); }
           h.still = (b > h.b) ? 0 : h.still + 1; h.b = b; health.rx.set(sub.key, h);
           const ok = !who.mic || h.still < 3;
           report[sub.pid] = ok;
-          if(!ok){
-            const n = (health.tries.get(sub.key) || 0) + 1; health.tries.set(sub.key, n); h.still = 0;
-            if(n <= 2){ cons.subs.delete(sub.key); cons.byMid.delete(sub.mid); detach(sub);
-              try{ await negotiate(await sfuJSON(`sessions/${cons.sid}/tracks/close`, "PUT", {tracks:[{mid:sub.mid}], force:true})); }catch(e){}
-              sync(); }
-            else { health.tries.clear(); restartMedia(); }
-          } else health.tries.delete(sub.key);
+          if(ok){ health.tries.delete(sub.key); continue; }
+          h.still = 0;
+          const n = (health.tries.get(sub.key) || 0) + 1; health.tries.set(sub.key, n);
+          logEv("no-audio", {from: who.role, try: n});
+          if(n <= 2){ badSubs.add(sub.key); sync(); }
+          else if(Date.now() - health.lastRestart > 60000){ health.tries.clear(); health.lastRestart = Date.now(); restartMedia(); }
         }
       }
       // my own mic: is it sending?
-      if(pub && mic && micOn){
+      if(pub && mic && micOn && pub.pc.connectionState === "connected"){
         if(mic.readyState === "ended"){ const m2 = await getMic(); if(m2){ mic = m2; await pub.aTx.sender.replaceTrack(mic); } }
-        const st = await pub.aTx.sender.getStats(); let b = 0; st.forEach(r => { if(r.type === "outbound-rtp") b = r.bytesSent || 0; });
+        let b = 0; (await pub.aTx.sender.getStats()).forEach(r => { if(r.type === "outbound-rtp") b = Math.max(b, r.bytesSent || 0); });
         health.txStill = b > health.tx ? 0 : health.txStill + 1; health.tx = b;
-        if(health.txStill === 3){ toast(esc(T.micDead), 6000, "mic"); const m2 = await getMic(); if(m2){ try{ mic.stop(); }catch(e){} mic = m2; await pub.aTx.sender.replaceTrack(mic); } }
-        if(health.txStill >= 6){ health.txStill = 0; restartMedia(); }
+        if(health.txStill === 3){ logEv("mic-not-sending"); toast(esc(T.micDead), 6000, "mic"); const m2 = await getMic(); if(m2){ try{ mic.stop(); }catch(e){} mic = m2; await pub.aTx.sender.replaceTrack(mic); } }
+        if(health.txStill >= 6 && Date.now() - health.lastRestart > 60000){ health.txStill = 0; health.lastRestart = Date.now(); restartMedia(); }
       }
     }catch(e){}
     send({t:"hp", rx: report, blocked: !!soundBtn});
@@ -396,13 +423,29 @@ function join(o){
   }
   let stageVideo = null, stageOwner = null;
   function attach(s, track){
-    if(s.kind === "cam"){ const t = tileFor(s.pid); t.video.srcObject = new MediaStream([track]); }
+    s.track = track;
+    if(s.kind === "cam"){ bindTracks(); }
     else if(s.kind === "mic" || s.kind === "sca" || s.kind === "aud"){
       const a = document.createElement("audio"); a.autoplay = true; a.srcObject = new MediaStream([track]); a.dataset.k = s.key;
       audioBox.appendChild(a); playAudio(a);
-      if(s.kind === "mic"){ const tr = cons && cons.pc.getTransceivers().find(x => x.mid === s.mid); if(tr) meters.set(s.pid, tr.receiver); }
+      bindTracks();
     } else if(s.kind === "scr"){
-      s.track = track; layout();
+      layout();
+    }
+  }
+  // put every received camera on the tile of whoever owns it now. A person who reconnects gets a new
+  // number but keeps the same tracks, so the owner is found by the track's session, not stored once.
+  function bindTracks(){
+    if(!cons) return;
+    for(const sub of cons.subs.values()){
+      const owner = people.find(p => p.pub === sub.sid || p.scr === sub.sid || p.aud === sub.sid);
+      if(!owner) continue;
+      sub.pid = owner.pid;
+      if(sub.kind === "cam" && sub.track){
+        const t = tiles.get(owner.pid);
+        if(t && t.video.srcObject?.getVideoTracks()[0] !== sub.track){ t.video.srcObject = new MediaStream([sub.track]); t.video.play().catch(() => {}); }
+      }
+      if(sub.kind === "mic"){ const tr = cons.pc.getTransceivers().find(x => x.mid === sub.mid); if(tr) meters.set(owner.pid, tr.receiver); }
     }
   }
   function detach(s){
@@ -414,7 +457,8 @@ function join(o){
     const p = a.play();
     if(p && p.catch) p.catch(() => {
       if(soundBtn) return;
-      soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.className = "vl-sound"; soundBtn.textContent = T.tapSound;
+      logEv("autoplay-blocked");
+      soundBtn = document.createElement("button"); soundBtn.type = "button"; soundBtn.className = "vl-sound"; soundBtn.textContent = "🔊 " + T.tapSound;
       soundBtn.onclick = () => { audioBox.querySelectorAll("audio").forEach(x => x.play().catch(() => {})); try{ actx && actx.resume(); }catch(e){} soundBtn.remove(); soundBtn = null; };
       el.appendChild(soundBtn);
     });
@@ -452,6 +496,7 @@ function join(o){
     // tutor first, then the others in the order they came
     const order = [...list].sort((a, b) => (b.role === "tutor") - (a.role === "tutor"));
     order.forEach(p => grid.appendChild(tiles.get(p.pid).el));
+    bindTracks();
     let em = grid.querySelector(".vl-empty");
     if(isTutor && list.length <= 1){ if(!em){ em = document.createElement("p"); em.className = "vl-empty"; em.textContent = T.empty; grid.appendChild(em); } }
     else if(em) em.remove();
@@ -936,12 +981,14 @@ function join(o){
   function connect(){
     ws = new WebSocket(`${API.replace(/^http/, "ws")}/room/${encodeURIComponent(o.room)}?t=${encodeURIComponent(o.jwt)}`);
     let ping = 0;
-    ws.onopen = () => { wsTries = 0; ws.send(JSON.stringify({t:"hello", name:o.name, cid})); ping = setInterval(() => { try{ ws.send("ping"); }catch(e){} }, 20000); toasts.querySelector('[data-k="net"]')?.remove(); };
+    ws.onopen = () => { wsTries = 0; ws.send(JSON.stringify({t:"hello", name:o.name, cid, pub: pub ? pub.sid : null, scr: scr ? scr.sid : null, scrA: !!(scr && scr.stream.getAudioTracks().length), aud: aud && aud.sid ? aud.sid : null, audT: aud ? aud.title : "", mic: !!(mic && micOn), cam: !!(camTrack && camOn), hand})); ping = setInterval(() => { try{ ws.send("ping"); }catch(e){} }, 20000); toasts.querySelector('[data-k="net"]')?.remove(); };
     ws.onmessage = async ev => {
       if(ev.data === "pong") return;
       let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
       if(m.t === "you"){
         me = m.pid;
+        if(!o._logged){ o._logged = true; logEv("join", {role: o.role, ua, mic: !!mic, cam: !!camTrack}); }
+        while(logQ.length) send({t:"log", e:logQ.shift()});
         const was = admitted; admitted = !!m.admitted;
         if(admitted){
           hideWait();
@@ -991,6 +1038,7 @@ function join(o){
     ws.onclose = (ev) => {
       clearInterval(ping);
       if(closed) return;
+      if(logQ.length < 30) logQ.push({ev: "room-reconnect", s: Math.round((Date.now() - t0) / 1000), code: ev && ev.code});
       if(ev && ev.code === 4001) return leave("replaced");   // this lesson is open somewhere newer: don't fight it
       if(!opened && wsTries === 0) diagnose();
       toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
@@ -1015,20 +1063,22 @@ function join(o){
   }
   // a broken media connection: start the media part again (room connection stays)
   let restarting = false;
-  function watchPC(pc){
+  function watchPC(pc, kind){
     let t = 0;
     pc.addEventListener("connectionstatechange", () => {
       if(closed) return;
+      if(pc.connectionState !== "new" && pc.connectionState !== "connecting") logEv("pc", {kind: kind || "?", state: pc.connectionState});
       if(pc.connectionState === "failed") restartMedia();
       if(pc.connectionState === "disconnected"){ clearTimeout(t); t = setTimeout(() => { if(pc.connectionState === "disconnected") restartMedia(); }, 6000); }
     });
   }
   async function restartMedia(){
     if(restarting || closed) return; restarting = true;
+    logEv("restart");
     toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
     try{
       if(pub){ try{ pub.pc.close(); }catch(e){} pub = null; }
-      if(cons){ try{ cons.pc.close(); }catch(e){} cons = null; }
+      dropCons();
       if(scr) stopShare();
       stopAudio();
       audioBox.innerHTML = ""; meters.clear();
@@ -1063,7 +1113,7 @@ function join(o){
   const ctlObj = {
     leave: () => leave("left"),
     chat: text => send({t:"chat", text}),
-    _debug: () => ({pub, scr, cons, aud, inkOps, fx, bgMode}),
+    _debug: () => ({pub, scr, cons, aud, inkOps, fx, bgMode, ws}),
   };
   active = ctlObj;
   return ctlObj;

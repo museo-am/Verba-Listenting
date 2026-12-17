@@ -147,6 +147,7 @@ export class LessonRoom {
     this.env = env;
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     this.ink = [];
+    this.ctx.blockConcurrencyWhile(async () => { this.room = (await this.ctx.storage.get("room")) || null; });
   }
   sendInk(ws) { if (this.ink.length) this.send(ws, { t: "inklog", ops: this.ink }); }
   clearInk() {
@@ -157,6 +158,7 @@ export class LessonRoom {
   async fetch(req) {
     const url = new URL(req.url);
     const role = url.searchParams.get("role") === "tutor" ? "tutor" : "student";
+    const rm = url.pathname.match(/^\/room\/([a-z0-9-]{1,64})$/); if (rm) { this.room = rm[1]; await this.ctx.storage.put("room", rm[1]); }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
@@ -208,6 +210,9 @@ export class LessonRoom {
       if (a.role !== "tutor") a.name = clean(m.name, 40) || "?";
       a.cid = clean(m.cid, 40);
       a.hello = true;
+      const sid = (v) => typeof v === "string" ? v.slice(0, 128) : null;
+      a.pub = sid(m.pub); a.scr = sid(m.scr); a.scrA = !!(a.scr && m.scrA); a.mic = !!m.mic; a.cam = !!m.cam; a.hand = !!m.hand;
+      if (a.role === "tutor") { a.aud = sid(m.aud); a.audT = a.aud ? clean(m.audT, 80) : ""; }
       // the same browser again (a second tab, a reload, a stuck old connection): the older one goes
       if (a.cid) for (const p of this.people()) if (p.ws !== ws && p.a.cid === a.cid) {
         this.send(p.ws, { t: "replaced" });
@@ -232,6 +237,12 @@ export class LessonRoom {
       return this.broadcast();
     }
     if (m.t === "aud" && a.role === "tutor") { a.aud = typeof m.sid === "string" ? m.sid.slice(0, 128) : null; a.audT = a.aud ? clean(m.title, 80) : ""; save(); return this.broadcast(); }
+    // technical events from the browsers (no names): visible in Cloudflare → Workers → verba-live → Logs
+    if (m.t === "log" && m.e && typeof m.e === "object") {
+      a.logs = (a.logs || 0) + 1; save();
+      if (a.logs <= 200) console.log(JSON.stringify({ room: this.room || "?", pid: a.pid, role: a.role, ...Object.fromEntries(Object.entries(m.e).slice(0, 8).map(([k, v]) => [String(k).slice(0, 20), typeof v === "string" ? v.slice(0, 120) : typeof v === "number" || typeof v === "boolean" ? v : null])) }));
+      return;
+    }
     if (m.t === "hp" && a.admitted && a.role !== "tutor") {
       const rx = {}; if (m.rx && typeof m.rx === "object") for (const k of Object.keys(m.rx).slice(0, 50)) rx[String(k).slice(0, 20)] = !!m.rx[k];
       for (const p of this.people()) if (p.a.role === "tutor") this.send(p.ws, { t: "hp", pid: a.pid, rx, blocked: !!m.blocked });
