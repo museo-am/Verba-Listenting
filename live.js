@@ -11,35 +11,35 @@ const API_DEFAULT = "https://verba-live.ashotharutyunyan665.workers.dev";
 const API = (() => { try{ return localStorage.getItem("vs-live-api") || API_DEFAULT; }catch(e){ return API_DEFAULT; } })();
 
 const STR = {
-  hy:{notHearYou:n=>`${n}-ը չի լսում ձեզ`,micDead:"Ձեր խոսափողը ձայն չի փոխանցում։ Փորձում ենք նորից միացնել…",hearOk:"լսում է",hearNo:"չի լսում",bg:"Ֆոն",bgNone:"Առանց էֆեկտի",bgBlur:"Լղոզել",bgBlur2:"Ուժեղ լղոզել",bgUpload:"Ձեր նկարը",bgSlow:"Ձեր սարքը չի հասցնում ֆոնի մշակմանը, էֆեկտն անջատվեց։",bgFail:"Ֆոնի էֆեկտը չհաջողվեց միացնել։",bgNeedCam:"Միացրեք տեսախցիկը։",listen:"Լսողություն",nowPlaying:"Հնչում է",stopAudio:"Դադարեցնել",noListen:"Ձայնագրված լսողություններ չկան։",loading:"Բեռնվում է…",pen:"Գրիչ",text:"Տեքստ",undo:"Հետարկել",clearInk:"Մաքրել նշումները",typeHere:"Գրեք և սեղմեք Enter",listenFail:"Չհաջողվեց բացել լսողությունը։",headphones:"Խորհուրդ՝ օգտագործեք ականջակալներ, որ ձայնը կրկնակի չհնչի։",mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
+  hy:{replaced:"Այս դասը բացվեց այլ ներդիրում կամ պատուհանում, ուստի այստեղ փակվեց։",notHearYou:n=>`${n}-ը չի լսում ձեզ`,micDead:"Ձեր խոսափողը ձայն չի փոխանցում։ Փորձում ենք նորից միացնել…",hearOk:"լսում է",hearNo:"չի լսում",bg:"Ֆոն",bgNone:"Առանց էֆեկտի",bgBlur:"Լղոզել",bgBlur2:"Ուժեղ լղոզել",bgUpload:"Ձեր նկարը",bgSlow:"Ձեր սարքը չի հասցնում ֆոնի մշակմանը, էֆեկտն անջատվեց։",bgFail:"Ֆոնի էֆեկտը չհաջողվեց միացնել։",bgNeedCam:"Միացրեք տեսախցիկը։",listen:"Լսողություն",nowPlaying:"Հնչում է",stopAudio:"Դադարեցնել",noListen:"Ձայնագրված լսողություններ չկան։",loading:"Բեռնվում է…",pen:"Գրիչ",text:"Տեքստ",undo:"Հետարկել",clearInk:"Մաքրել նշումները",typeHere:"Գրեք և սեղմեք Enter",listenFail:"Չհաջողվեց բացել լսողությունը։",headphones:"Խորհուրդ՝ օգտագործեք ականջակալներ, որ ձայնը կրկնակի չհնչի։",mic:"Խոսափող",cam:"Տեսախցիկ",share:"Ցուցադրել էկրանը",stopShare:"Դադարեցնել ցուցադրումը",chat:"Զրույց",people:"Մասնակիցներ",leave:"Դուրս գալ",
       hand:"Բարձրացնել ձեռքը",waitT:"Սպասեք մի փոքր",waitTutor:"Ուսուցիչը շուտով ձեզ կթողնի դաս։",waitNoTutor:"Ուսուցիչը դեռ չի սկսել դասը։ Էջը բաց թողեք, դուք ինքնաբերաբար կմտնեք։",
       admit:"Թողնել",deny:"Մերժել",admitAll:"Թողնել բոլորին",muteAll:"Անջատել բոլորի ձայնը",mute:"Անջատել ձայնը",remove:"Հեռացնել",lobby:"Սպասասրահ",
       waiting:"Սպասում են",inLesson:"Դասին",isWaiting:n=>`${n}-ը սպասում է`,sharingYou:"Դուք ցուցադրում եք ձեր էկրանը",tapSound:"Սեղմեք՝ ձայնը միացնելու համար",
       reconnecting:"Կապը կորավ, վերամիացում…",kicked:"Ուսուցիչը ձեզ հեռացրեց դասից։",denied:"Ուսուցիչը ձեզ չթողեց դաս։",noMedia:"Տեսախցիկը կամ խոսափողը հասանելի չէ։ Թույլատրեք դրանք դիտարկիչի կարգավորումներում։",
       msgPh:"Գրեք հաղորդագրություն…",send:"Ուղարկել",teacher:"ուսուցիչ",you:"դուք",mutedByTutor:"Ուսուցիչն անջատեց ձեր խոսափողը։",shareNoAudio:"Էկրանը ցուցադրվում է առանց ձայնի։ Ձայնով ցուցադրելու համար Chrome-ում ընտրեք ներդիր (Tab) և նշեք «Share tab audio»։",
       shareFail:"Էկրանի ցուցադրումը չհաջողվեց։",failed:"Չհաջողվեց միանալ դասին։ Ստուգեք կապը և փորձեք նորից։",zoomHint:"Երկու մատով մեծացրեք",empty:"Դեռ ոչ ոք չկա։ Ուղարկեք դասի հղումը աշակերտներին։"},
-  en:{notHearYou:n=>`${n} can't hear you`,micDead:"Your microphone isn't sending sound. Trying to reconnect it…",hearOk:"hears you",hearNo:"can't hear you",bg:"Background",bgNone:"No effect",bgBlur:"Blur",bgBlur2:"Strong blur",bgUpload:"Your picture",bgSlow:"Your device can't keep up with the background effect, so it was turned off.",bgFail:"Couldn't turn on the background effect.",bgNeedCam:"Turn on your camera.",listen:"Listening",nowPlaying:"Now playing",stopAudio:"Stop",noListen:"No recorded listenings.",loading:"Loading…",pen:"Pen",text:"Text",undo:"Undo",clearInk:"Clear marks",typeHere:"Type and press Enter",listenFail:"Couldn't open the listening.",headphones:"Tip: use headphones so the sound doesn't come back twice.",mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
+  en:{replaced:"This lesson was opened in another tab or window, so it closed here.",notHearYou:n=>`${n} can't hear you`,micDead:"Your microphone isn't sending sound. Trying to reconnect it…",hearOk:"hears you",hearNo:"can't hear you",bg:"Background",bgNone:"No effect",bgBlur:"Blur",bgBlur2:"Strong blur",bgUpload:"Your picture",bgSlow:"Your device can't keep up with the background effect, so it was turned off.",bgFail:"Couldn't turn on the background effect.",bgNeedCam:"Turn on your camera.",listen:"Listening",nowPlaying:"Now playing",stopAudio:"Stop",noListen:"No recorded listenings.",loading:"Loading…",pen:"Pen",text:"Text",undo:"Undo",clearInk:"Clear marks",typeHere:"Type and press Enter",listenFail:"Couldn't open the listening.",headphones:"Tip: use headphones so the sound doesn't come back twice.",mic:"Microphone",cam:"Camera",share:"Share screen",stopShare:"Stop sharing",chat:"Chat",people:"People",leave:"Leave",
       hand:"Raise hand",waitT:"Please wait",waitTutor:"Your teacher will let you in shortly.",waitNoTutor:"Your teacher hasn't started the lesson yet. Keep this page open and you'll get in automatically.",
       admit:"Let in",deny:"Deny",admitAll:"Let everyone in",muteAll:"Mute everyone",mute:"Mute",remove:"Remove",lobby:"Waiting room",
       waiting:"Waiting",inLesson:"In the lesson",isWaiting:n=>`${n} is waiting`,sharingYou:"You are sharing your screen",tapSound:"Tap to turn on sound",
       reconnecting:"Connection lost, reconnecting…",kicked:"The teacher removed you from the lesson.",denied:"The teacher didn't let you in.",noMedia:"Camera or microphone isn't available. Allow them in your browser settings.",
       msgPh:"Type a message…",send:"Send",teacher:"teacher",you:"you",mutedByTutor:"The teacher muted your microphone.",shareNoAudio:"Your screen is shared without sound. To share sound in Chrome, pick a Tab and tick “Share tab audio”.",
       shareFail:"Screen sharing didn't work.",failed:"Couldn't join the lesson. Check your connection and try again.",zoomHint:"Pinch to zoom",empty:"Nobody here yet. Send the lesson link to your students."},
-  es:{notHearYou:n=>`${n} no te oye`,micDead:"Tu micrófono no envía sonido. Intentando reconectarlo…",hearOk:"te oye",hearNo:"no te oye",bg:"Fondo",bgNone:"Sin efecto",bgBlur:"Desenfocar",bgBlur2:"Desenfoque fuerte",bgUpload:"Tu imagen",bgSlow:"Tu dispositivo no puede con el efecto de fondo y se ha desactivado.",bgFail:"No se pudo activar el efecto de fondo.",bgNeedCam:"Enciende la cámara.",listen:"Audición",nowPlaying:"Suena",stopAudio:"Parar",noListen:"No hay audiciones grabadas.",loading:"Cargando…",pen:"Lápiz",text:"Texto",undo:"Deshacer",clearInk:"Borrar marcas",typeHere:"Escribe y pulsa Enter",listenFail:"No se pudo abrir la audición.",headphones:"Consejo: usa auriculares para que el sonido no se oiga dos veces.",mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
+  es:{replaced:"Esta clase se abrió en otra pestaña o ventana, así que aquí se ha cerrado.",notHearYou:n=>`${n} no te oye`,micDead:"Tu micrófono no envía sonido. Intentando reconectarlo…",hearOk:"te oye",hearNo:"no te oye",bg:"Fondo",bgNone:"Sin efecto",bgBlur:"Desenfocar",bgBlur2:"Desenfoque fuerte",bgUpload:"Tu imagen",bgSlow:"Tu dispositivo no puede con el efecto de fondo y se ha desactivado.",bgFail:"No se pudo activar el efecto de fondo.",bgNeedCam:"Enciende la cámara.",listen:"Audición",nowPlaying:"Suena",stopAudio:"Parar",noListen:"No hay audiciones grabadas.",loading:"Cargando…",pen:"Lápiz",text:"Texto",undo:"Deshacer",clearInk:"Borrar marcas",typeHere:"Escribe y pulsa Enter",listenFail:"No se pudo abrir la audición.",headphones:"Consejo: usa auriculares para que el sonido no se oiga dos veces.",mic:"Micrófono",cam:"Cámara",share:"Compartir pantalla",stopShare:"Dejar de compartir",chat:"Chat",people:"Participantes",leave:"Salir",
       hand:"Levantar la mano",waitT:"Espera un momento",waitTutor:"Tu profesor/a te dejará pasar enseguida.",waitNoTutor:"Tu profesor/a aún no ha empezado la clase. Deja esta página abierta y entrarás automáticamente.",
       admit:"Dejar pasar",deny:"Rechazar",admitAll:"Dejar pasar a todos",muteAll:"Silenciar a todos",mute:"Silenciar",remove:"Expulsar",lobby:"Sala de espera",
       waiting:"Esperando",inLesson:"En la clase",isWaiting:n=>`${n} está esperando`,sharingYou:"Estás compartiendo tu pantalla",tapSound:"Toca para activar el sonido",
       reconnecting:"Se perdió la conexión, reconectando…",kicked:"El profesor/a te ha sacado de la clase.",denied:"El profesor/a no te dejó pasar.",noMedia:"La cámara o el micrófono no están disponibles. Permítelos en la configuración del navegador.",
       msgPh:"Escribe un mensaje…",send:"Enviar",teacher:"profesor/a",you:"tú",mutedByTutor:"El profesor/a ha silenciado tu micrófono.",shareNoAudio:"Compartes la pantalla sin sonido. Para compartir el sonido en Chrome, elige una pestaña y marca «Compartir audio de la pestaña».",
       shareFail:"No se pudo compartir la pantalla.",failed:"No se pudo entrar en la clase. Revisa tu conexión e inténtalo de nuevo.",zoomHint:"Pellizca para ampliar",empty:"Aún no hay nadie. Envía el enlace de la clase a tus alumnos."},
-  fr:{notHearYou:n=>`${n} ne vous entend pas`,micDead:"Votre micro n'envoie pas de son. Nouvelle tentative…",hearOk:"vous entend",hearNo:"ne vous entend pas",bg:"Arrière-plan",bgNone:"Aucun effet",bgBlur:"Flou",bgBlur2:"Flou fort",bgUpload:"Votre image",bgSlow:"Votre appareil n'arrive pas à suivre l'effet d'arrière-plan, il a été désactivé.",bgFail:"Impossible d'activer l'effet d'arrière-plan.",bgNeedCam:"Allumez votre caméra.",listen:"Écoute",nowPlaying:"En cours",stopAudio:"Arrêter",noListen:"Aucune écoute enregistrée.",loading:"Chargement…",pen:"Stylo",text:"Texte",undo:"Annuler",clearInk:"Effacer les marques",typeHere:"Écrivez puis Entrée",listenFail:"Impossible d'ouvrir l'écoute.",headphones:"Conseil : utilisez un casque pour éviter l'écho.",mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
+  fr:{replaced:"Ce cours a été ouvert dans un autre onglet ou une autre fenêtre, il a donc été fermé ici.",notHearYou:n=>`${n} ne vous entend pas`,micDead:"Votre micro n'envoie pas de son. Nouvelle tentative…",hearOk:"vous entend",hearNo:"ne vous entend pas",bg:"Arrière-plan",bgNone:"Aucun effet",bgBlur:"Flou",bgBlur2:"Flou fort",bgUpload:"Votre image",bgSlow:"Votre appareil n'arrive pas à suivre l'effet d'arrière-plan, il a été désactivé.",bgFail:"Impossible d'activer l'effet d'arrière-plan.",bgNeedCam:"Allumez votre caméra.",listen:"Écoute",nowPlaying:"En cours",stopAudio:"Arrêter",noListen:"Aucune écoute enregistrée.",loading:"Chargement…",pen:"Stylo",text:"Texte",undo:"Annuler",clearInk:"Effacer les marques",typeHere:"Écrivez puis Entrée",listenFail:"Impossible d'ouvrir l'écoute.",headphones:"Conseil : utilisez un casque pour éviter l'écho.",mic:"Micro",cam:"Caméra",share:"Partager l'écran",stopShare:"Arrêter le partage",chat:"Chat",people:"Participants",leave:"Quitter",
       hand:"Lever la main",waitT:"Un instant",waitTutor:"Votre professeur va vous faire entrer.",waitNoTutor:"Votre professeur n'a pas encore commencé le cours. Gardez cette page ouverte, vous entrerez automatiquement.",
       admit:"Faire entrer",deny:"Refuser",admitAll:"Faire entrer tout le monde",muteAll:"Couper le micro de tous",mute:"Couper le micro",remove:"Retirer",lobby:"Salle d'attente",
       waiting:"En attente",inLesson:"Dans le cours",isWaiting:n=>`${n} attend`,sharingYou:"Vous partagez votre écran",tapSound:"Touchez pour activer le son",
       reconnecting:"Connexion perdue, reconnexion…",kicked:"Le professeur vous a retiré du cours.",denied:"Le professeur ne vous a pas fait entrer.",noMedia:"La caméra ou le micro n'est pas disponible. Autorisez-les dans les réglages du navigateur.",
       msgPh:"Écrivez un message…",send:"Envoyer",teacher:"professeur",you:"vous",mutedByTutor:"Le professeur a coupé votre micro.",shareNoAudio:"Votre écran est partagé sans le son. Pour partager le son dans Chrome, choisissez un onglet et cochez « Partager l'audio de l'onglet ».",
       shareFail:"Le partage d'écran a échoué.",failed:"Impossible de rejoindre le cours. Vérifiez votre connexion et réessayez.",zoomHint:"Pincez pour zoomer",empty:"Personne pour l'instant. Envoyez le lien du cours à vos élèves."},
-  ru:{notHearYou:n=>`${n} вас не слышит`,micDead:"Ваш микрофон не передаёт звук. Пробуем переподключить…",hearOk:"слышит",hearNo:"не слышит",bg:"Фон",bgNone:"Без эффекта",bgBlur:"Размыть",bgBlur2:"Сильно размыть",bgUpload:"Своя картинка",bgSlow:"Устройство не справляется с эффектом фона, он выключен.",bgFail:"Не удалось включить эффект фона.",bgNeedCam:"Включите камеру.",listen:"Аудирование",nowPlaying:"Играет",stopAudio:"Стоп",noListen:"Нет записанных аудирований.",loading:"Загрузка…",pen:"Ручка",text:"Текст",undo:"Отменить",clearInk:"Стереть пометки",typeHere:"Напишите и нажмите Enter",listenFail:"Не удалось открыть аудирование.",headphones:"Совет: используйте наушники, чтобы звук не повторялся.",mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
+  ru:{replaced:"Этот урок открыли в другой вкладке или окне, поэтому здесь он закрылся.",notHearYou:n=>`${n} вас не слышит`,micDead:"Ваш микрофон не передаёт звук. Пробуем переподключить…",hearOk:"слышит",hearNo:"не слышит",bg:"Фон",bgNone:"Без эффекта",bgBlur:"Размыть",bgBlur2:"Сильно размыть",bgUpload:"Своя картинка",bgSlow:"Устройство не справляется с эффектом фона, он выключен.",bgFail:"Не удалось включить эффект фона.",bgNeedCam:"Включите камеру.",listen:"Аудирование",nowPlaying:"Играет",stopAudio:"Стоп",noListen:"Нет записанных аудирований.",loading:"Загрузка…",pen:"Ручка",text:"Текст",undo:"Отменить",clearInk:"Стереть пометки",typeHere:"Напишите и нажмите Enter",listenFail:"Не удалось открыть аудирование.",headphones:"Совет: используйте наушники, чтобы звук не повторялся.",mic:"Микрофон",cam:"Камера",share:"Показать экран",stopShare:"Остановить показ",chat:"Чат",people:"Участники",leave:"Выйти",
       hand:"Поднять руку",waitT:"Подождите немного",waitTutor:"Учитель скоро впустит вас на урок.",waitNoTutor:"Учитель ещё не начал урок. Не закрывайте страницу — вы войдёте автоматически.",
       admit:"Впустить",deny:"Отклонить",admitAll:"Впустить всех",muteAll:"Выключить всем звук",mute:"Выключить звук",remove:"Удалить",lobby:"Зал ожидания",
       waiting:"Ждут",inLesson:"На уроке",isWaiting:n=>`${n} ждёт`,sharingYou:"Вы показываете свой экран",tapSound:"Нажмите, чтобы включить звук",
@@ -167,7 +167,9 @@ const CSS = `
 .vl-sound{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:15;background:#F1B93C;color:#121010;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0008}
 `;
 
+let active = null;     // one lesson per page: joining again closes the previous one
 function join(o){
+  if(active){ try{ active.leave(); }catch(e){} active = null; }
   const T = STR[o.lang] || STR.en;
   const root = o.root, isTutor = o.role === "tutor";
   if(!document.getElementById("vl-css")){ const st = document.createElement("style"); st.id = "vl-css"; st.textContent = CSS; document.head.appendChild(st); }
@@ -982,12 +984,14 @@ function join(o){
       }
       if(m.t === "mute" && mic && micOn){ micOn = false; mic.enabled = false; sendState(); paintButtons(); toast(esc(T.mutedByTutor)); }
       if(m.t === "kicked") leave("kicked");
+      if(m.t === "replaced") leave("replaced");
       if(m.t === "denied") leave("denied");
     };
     let opened = false; ws.addEventListener("open", () => { opened = true; });
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       clearInterval(ping);
       if(closed) return;
+      if(ev && ev.code === 4001) return leave("replaced");   // this lesson is open somewhere newer: don't fight it
       if(!opened && wsTries === 0) diagnose();
       toast(`<span class="vl-dots">${esc(T.reconnecting)}</span>`, 0, "net");
       setTimeout(connect, Math.min(8000, 500 * 2 ** wsTries++));
@@ -1037,6 +1041,7 @@ function join(o){
 
   function leave(reason){
     if(closed) return; closed = true;
+    if(active === ctlObj) active = null;
     clearInterval(talkTimer); clearInterval(healthTimer); window.removeEventListener("resize", layout);
     try{ ws && ws.close(1000); }catch(e){}
     for(const x of [pub, scr, cons]) if(x) try{ x.pc.close(); }catch(e){}
@@ -1055,11 +1060,13 @@ function join(o){
     connect();
   })();
 
-  return {
+  const ctlObj = {
     leave: () => leave("left"),
     chat: text => send({t:"chat", text}),
     _debug: () => ({pub, scr, cons, aud, inkOps, fx, bgMode}),
   };
+  active = ctlObj;
+  return ctlObj;
 }
 
 window.VerbaLive = { join, API, text: (lang, k) => (STR[lang] || STR.en)[k] || "" };

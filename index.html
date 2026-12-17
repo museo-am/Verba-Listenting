@@ -883,7 +883,7 @@ function callZoom(box){
 }
 /* Online lessons on our own video window (Cloudflare Realtime, live.js). The old 8x8 call below is kept as a
    fallback: ?cf=0 in the address switches this browser back to it (?cf=1 undoes that). */
-const LIVE_JS = "/live.js?v=2ac72c5b";
+const LIVE_JS = "/live.js?v=94e8d7ef";
 let liveCall = null;
 function liveCF(){ try{ if(/[?&]cf=0\b/.test(location.search)) localStorage.setItem("vs-live-cf", "0"); if(/[?&]cf=1\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") !== "0"; }catch(e){ return !/[?&]cf=0\b/.test(location.search); } }
 function loadLive(){
@@ -928,7 +928,7 @@ function renderLive(l, msg){
       clogo.innerHTML = '<img src="/img/logo.png" alt=""><span>Verba<b>.</b>School</span>'; box.appendChild(clogo);
       const ul = ["hy","en","es","fr","ru"].includes(HOME_LANG) ? HOME_LANG : "hy";
       liveCall = VerbaLive.join({root:box, room:l.room, jwt:l.jwt, name:nm, role:"student", lang:ul,
-        onLeave: why => { liveCall = null; leaveCall(); renderLive(l, why === "kicked" || why === "denied" ? VerbaLive.text(ul, why) : UI.liveEnded); }});
+        onLeave: why => { liveCall = null; leaveCall(); renderLive(l, why === "kicked" || why === "denied" || why === "replaced" ? VerbaLive.text(ul, why) : UI.liveEnded); }});
       return;
     }
     try{ await loadJitsi(l.appId); }catch(e){ btn.disabled = false; renderLive(l, UI.liveLoadErr); return; }

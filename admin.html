@@ -483,7 +483,7 @@ function renderLive(box, msg){
 }
 let jitsiApi = null, liveCall = null;
 /* our own video window (Cloudflare Realtime, live.js); ?cf=0 switches this browser back to the 8x8 call, ?cf=1 undoes it */
-const LIVE_JS = "live.js?v=2ac72c5b";
+const LIVE_JS = "live.js?v=94e8d7ef";
 function liveCF(){ try{ if(/[?&]cf=0\b/.test(location.search)) localStorage.setItem("vs-live-cf", "0"); if(/[?&]cf=1\b/.test(location.search)) localStorage.removeItem("vs-live-cf"); return localStorage.getItem("vs-live-cf") !== "0"; }catch(e){ return !/[?&]cf=0\b/.test(location.search); } }
 function loadLive(){
   if(window.VerbaLive) return Promise.resolve();
@@ -563,6 +563,7 @@ function recButton(box){
 window.addEventListener("beforeunload", e => { if(rec && rec.state === "recording"){ e.preventDefault(); e.returnValue = ""; } });
 
 async function startCall(){
+  if(liveCall || document.getElementById("callbox")) return;   // already in the lesson
   const L = session.live;
   if(liveCF()){
     await loadLive();
@@ -585,7 +586,7 @@ async function startCall(){
         return new Blob([bytes], {type:"audio/mpeg"});
       }}));
     liveCall = VerbaLive.join({root:box, room:L.room, jwt, setupKey, listenings:lst, name:session.username, role:"tutor", lang: ["hy","es","en"].includes(lang) ? lang : "en",
-      onLeave: () => { liveCall = null; endCall(); if(section==="live") renderLive(document.getElementById("sec"), t("liveLeft")); }});
+      onLeave: (why) => { liveCall = null; endCall(); if(section==="live") renderLive(document.getElementById("sec"), why === "replaced" ? VerbaLive.text(["hy","es","en"].includes(lang) ? lang : "en", "replaced") : t("liveLeft")); }});
     recButton(box);
     const clogo = document.createElement("div"); clogo.className = "clogo"; clogo.setAttribute("aria-hidden", "true");
     clogo.innerHTML = '<img src="/img/logo.png" alt=""><span>Verba<b>.</b>School</span>'; box.appendChild(clogo);

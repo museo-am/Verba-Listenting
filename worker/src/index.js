@@ -208,6 +208,12 @@ export class LessonRoom {
       if (a.role !== "tutor") a.name = clean(m.name, 40) || "?";
       a.cid = clean(m.cid, 40);
       a.hello = true;
+      // the same browser again (a second tab, a reload, a stuck old connection): the older one goes
+      if (a.cid) for (const p of this.people()) if (p.ws !== ws && p.a.cid === a.cid) {
+        this.send(p.ws, { t: "replaced" });
+        p.a.hello = false; p.ws.serializeAttachment(p.a);
+        try { p.ws.close(4001, "replaced"); } catch {}
+      }
       if (a.role === "tutor") a.admitted = true;
       else if (!(await this.lobbyOn())) a.admitted = true;
       else if (a.cid && (await this.admittedSet())[a.cid]) a.admitted = true;
