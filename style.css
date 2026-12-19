@@ -834,3 +834,17 @@ html{scroll-behavior:smooth}
 .nf .nf-l h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:0}
 .nf .nf-l .lede{margin:0}
 .nf .hint{margin-top:18px}
+.hint.sent{margin:0 0 10px;font-weight:600}.hint.sent.ok{color:var(--good)}.hint.sent.bad{color:var(--bad)}
+.resline{margin-top:8px}
+.lv.lv-pass{background:var(--good-soft);color:var(--good)}
+.lv.lv-fail{background:var(--bad-soft);color:var(--bad)}
+.resparts{margin-top:4px;flex-wrap:wrap}
+.resparts span{margin-right:10px}
+.resparts .weak{color:var(--bad);font-weight:600}
+.resrow{align-items:start}
+.resdetail{grid-column:1/-1;min-width:0;margin-top:12px;display:grid;gap:12px}
+.restoggle{display:flex;gap:8px;flex-wrap:wrap}
+.ressec{margin:8px 0 0;font-size:1rem}
+.resdetail .q{margin:0}
+@media (max-width:640px){.resrow .acts{grid-column:1/-1}}
+#reslist{margin-top:14px}

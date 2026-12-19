@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9685ee43">
+<link rel="stylesheet" href="style.css?v=62cb00ed">
 </head>
 <body>
 
@@ -72,6 +72,7 @@ const STR = {
   ghInvalid:"That key isn't valid. Copy it again from GitHub.",
   ghStored:"The key is stored encrypted with your panel password.",
   testsCount:n=>`${n} tests`, testsIntro:"Each test checks whether a student has passed that level. The student writes their name, answers 25 questions and sees the result. They can copy the result and send it to you. Each link opens only that test.", questionsN:n=>`${n} questions`, passMark:p=>`pass mark ${p} %`, testLevel:l=>`Level ${l}`,
+  resBtn:n=>`Results (${n})`, resNone:"No one has taken this test yet. Results appear here by themselves when a student finishes it.", resBack:"← All tests", resPass:"passed", resFail:"not passed", resDel:"Delete", resDelQ:"Delete this result?", resOnlyWrong:"Only mistakes", resAllQ:"All questions", resStudentAns:"student’s answer", resNoWrong:"No mistakes 🎉", resErr:"Couldn’t load the results. Check your connection and try again.", resOpen:"Show answers", resHide:"Hide answers", resLoading:"Loading…", resIntro:"Results arrive here by themselves when a student finishes the test. Only you can open them.",
   testsSoon:"Coming soon", testsTitle:"No tests yet",
   testsText:"Tests will appear here. You'll share each test with its own link, just like the listenings."
  },
@@ -104,6 +105,7 @@ const STR = {
   ghInvalid:"Այդ բանալին վավեր չէ։ Կրկին պատճենեք այն GitHub-ից։",
   ghStored:"Բանալին պահվում է գաղտնագրված՝ վահանակի ձեր գաղտնաբառով։",
   testsCount:n=>`${n} թեստ`, testsIntro:"Յուրաքանչյուր թեստ ստուգում է՝ արդյոք աշակերտը հաղթահարել է տվյալ մակարդակը։ Աշակերտը գրում է իր անունը, պատասխանում է 25 հարցի և տեսնում արդյունքը։ Նա կարող է պատճենել արդյունքը և ուղարկել ձեզ։ Յուրաքանչյուր հղում բացում է միայն այդ թեստը։", questionsN:n=>`${n} հարց`, passMark:p=>`անցողիկ շեմ՝ ${p} %`, testLevel:l=>`${l} մակարդակ`,
+  resBtn:n=>`Արդյունքներ (${n})`, resNone:"Այս թեստը դեռ ոչ ոք չի հանձնել։ Արդյունքներն այստեղ կհայտնվեն ինքնաբերաբար, երբ աշակերտն ավարտի թեստը։", resBack:"← Բոլոր թեստերը", resPass:"անցել է", resFail:"չի անցել", resDel:"Ջնջել", resDelQ:"Ջնջե՞լ այս արդյունքը", resOnlyWrong:"Միայն սխալները", resAllQ:"Բոլոր հարցերը", resStudentAns:"աշակերտի պատասխանը", resNoWrong:"Սխալներ չկան 🎉", resErr:"Չհաջողվեց բեռնել արդյունքները։ Ստուգեք կապը և փորձեք նորից։", resOpen:"Ցույց տալ պատասխանները", resHide:"Թաքցնել պատասխանները", resLoading:"Բեռնվում է…", resIntro:"Արդյունքներն այստեղ գալիս են ինքնաբերաբար, երբ աշակերտն ավարտում է թեստը։ Դրանք կարող եք բացել միայն դուք։",
   testsSoon:"Շուտով", testsTitle:"Թեստեր դեռ չկան",
   testsText:"Թեստերը կհայտնվեն այստեղ։ Յուրաքանչյուր թեստ կկիսեք առանձին հղումով, ինչպես լսողական առաջադրանքները։"
  },
@@ -136,6 +138,7 @@ const STR = {
   ghInvalid:"Esa clave no es válida. Cópiala de nuevo desde GitHub.",
   ghStored:"La clave se guarda cifrada con tu contraseña del panel.",
   testsCount:n=>`${n} tests`, testsIntro:"Cada test comprueba si el alumno ha superado ese nivel. El alumno escribe su nombre, responde 25 preguntas y ve el resultado. Puede copiarlo y enviártelo. Cada enlace abre solo ese test.", questionsN:n=>`${n} preguntas`, passMark:p=>`aprobado con ${p} %`, testLevel:l=>`Nivel ${l}`,
+  resBtn:n=>`Resultados (${n})`, resNone:"Nadie ha hecho este test todavía. Los resultados aparecen aquí solos cuando un alumno lo termina.", resBack:"← Todos los tests", resPass:"aprobado", resFail:"no aprobado", resDel:"Borrar", resDelQ:"¿Borrar este resultado?", resOnlyWrong:"Solo errores", resAllQ:"Todas las preguntas", resStudentAns:"respuesta del alumno", resNoWrong:"Sin errores 🎉", resErr:"No se pudieron cargar los resultados. Revisa tu conexión e inténtalo de nuevo.", resOpen:"Ver respuestas", resHide:"Ocultar respuestas", resLoading:"Cargando…", resIntro:"Los resultados llegan aquí solos cuando un alumno termina el test. Solo tú puedes abrirlos.",
   testsSoon:"Próximamente", testsTitle:"Todavía no hay tests",
   testsText:"Los tests aparecerán aquí. Compartirás cada test con su propio enlace, igual que las audiciones."
  }
@@ -642,12 +645,21 @@ function renderTests(box){
         <div style="min-width:0">
           <h3 lang="${l.lang||"es"}">${esc(l.title)}</h3>
           <div class="meta"><span>${t("questionsN", l.questions)}</span><span>· ${t("passMark", Math.round((l.pass||0.7)*100))}</span></div>
+          <div class="resline"><button type="button" class="btn sm ghost" data-res disabled>${t("resBtn", "…")}</button></div>
         </div>
         <div class="acts"></div>
         <p class="rowmsg" hidden></p>
       </div>`).join("")}</div>`).join("")}`;
     lt.wire(box, () => renderTests(box));
     box.querySelectorAll(".row-l").forEach(row => renderActs(row));
+    loadResults(list).then(res => {
+      box.querySelectorAll(".row-l").forEach(row => {
+        const l = list.find(x => x.id === row.dataset.id), b = row.querySelector("[data-res]"); if(!l || !b) return;
+        const n = res ? (res[l.short] || []).length : 0;
+        b.disabled = false; b.textContent = t("resBtn", res ? n : "?");
+        b.onclick = () => { renderResults(box, l); window.scrollTo(0, 0); };
+      });
+    });
     return;
   }
   box.innerHTML = `
@@ -656,6 +668,79 @@ function renderTests(box){
     <h1>${t("testsTitle")}</h1>
     <p>${t("testsText")}</p>
   </section>`;
+}
+
+/* ---------- test results ----------
+   Each student's result arrives sealed with the test's key (made in the student's browser). The server
+   only keeps the sealed blobs and hands them to a signed-in teacher; they are opened here. */
+const RESULTS_API = (() => { let a = ""; try{ a = localStorage.getItem("vs-live-api") || ""; }catch(e){} return (a || "https://verba-live.ashotharutyunyan665.workers.dev") + "/results"; })();
+let resultsCache = null;
+async function loadResults(list){
+  try{
+    const shorts = list.map(l => l.short).filter(Boolean);
+    if(!shorts.length) return {};
+    const jwt = await signJaas(tutorPass());
+    const r = await fetch(`${RESULTS_API}?s=${encodeURIComponent(shorts.join(","))}`, {headers:{Authorization:"Bearer " + jwt}});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    resultsCache = await r.json();
+    return resultsCache;
+  }catch(e){ return null; }
+}
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function renderResults(box, l){
+  box.innerHTML = `<div class="toolbar"><button type="button" class="btn sm ghost" id="resback">${t("resBack")}</button></div>
+    <h1 lang="${l.lang||"es"}">${esc(l.title)}</h1><p class="hint">${t("resIntro")}</p><div id="reslist"><p class="hint">${t("resLoading")}</p></div>`;
+  box.querySelector("#resback").onclick = () => { renderTests(box); window.scrollTo(0, 0); };
+  const listBox = box.querySelector("#reslist");
+  let test, items = [];
+  try{
+    const key = await shortAesKey(l.short, await shortCode(l));
+    const c = new Uint8Array(await (await fetch(`c/${encodeURIComponent(l.short)}.bin`, {cache:"no-cache"})).arrayBuffer());
+    test = JSON.parse(new TextDecoder().decode(await unseal(key, c)));
+    const all = (await loadResults([l])) || null; if(!all) throw new Error("load");
+    for(const it of (all[l.short] || [])){
+      try{ const r = JSON.parse(new TextDecoder().decode(await unseal(key, fromB64(it.blob)))); items.push({...r, _id: it.id}); }catch(e){ /* not made with this link: skip */ }
+    }
+  }catch(e){ listBox.innerHTML = `<p class="hint">${t("resErr")}</p>`; return; }
+  items.sort((a, b) => b.at - a.at);
+  if(!items.length){ listBox.innerHTML = `<section class="panel"><p class="hint">${t("resNone")}</p></section>`; return; }
+  const fmt = ts => new Date(ts).toLocaleString(lang === "hy" ? "hy-AM" : lang === "es" ? "es-ES" : "en-GB", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  listBox.innerHTML = `<div class="rows">${items.map((r, i) => `
+    <div class="row-l resrow" data-i="${i}">
+      <span class="lv ${r.passed ? "lv-pass" : "lv-fail"}">${Math.round(r.score / r.total * 100)}%</span>
+      <div style="min-width:0">
+        <h3>${esc(r.name)}</h3>
+        <div class="meta"><span><b>${r.score} / ${r.total}</b></span><span>· ${r.passed ? t("resPass") : t("resFail")}</span><span>· ${fmt(r.at)}</span><span>· ${r.mins} min</span></div>
+        <div class="meta resparts">${(r.sections || []).map(s => `<span class="${s.score / s.total < 0.6 ? "weak" : ""}">${esc(s.title.replace(/^Part\s+\w+\s+—\s+/, ""))}: ${s.score}/${s.total}</span>`).join("")}</div>
+      </div>
+      <div class="acts"><button type="button" class="btn sm" data-open>${t("resOpen")}</button><button type="button" class="btn sm ghost" data-del>${t("resDel")}</button></div>
+      <div class="resdetail" hidden></div>
+    </div>`).join("")}</div>`;
+  listBox.querySelectorAll(".resrow").forEach(row => {
+    const r = items[+row.dataset.i], det = row.querySelector(".resdetail"), ob = row.querySelector("[data-open]");
+    let onlyWrong = true;
+    const paint = () => {
+      let n = 0, shown = 0;
+      det.innerHTML = `<div class="restoggle"><button type="button" class="btn sm ${onlyWrong ? "" : "ghost"}" data-w="1">${t("resOnlyWrong")}</button><button type="button" class="btn sm ${onlyWrong ? "ghost" : ""}" data-w="0">${t("resAllQ")}</button></div>` +
+        test.sections.map((s, si) => { const qs = s.q.map((q, qi) => { n++; const a = (r.ans || {})[`${si}.${qi}`], ok = a === q[2];
+            if(onlyWrong && ok) return ""; shown++;
+            return `<div class="q ${ok ? "" : "wrong"}"><p><small>${n}</small>${esc(q[0])}</p>${q[1].map((o, oi) => `<div class="opt ${oi === q[2] ? "ok" : (oi === a ? "no" : "")}"><i>${"abcd"[oi]}</i>${esc(o)}${oi === a && !ok ? ` <span class="tag">${t("resStudentAns")}</span>` : ""}</div>`).join("")}</div>`; }).join("");
+          return qs ? `<h3 class="ressec">${esc(s.title)}</h3>${qs}` : ""; }).join("") + (shown ? "" : `<p class="hint">${t("resNoWrong")}</p>`);
+      det.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { onlyWrong = b.dataset.w === "1"; paint(); });
+    };
+    ob.onclick = () => { det.hidden = !det.hidden; ob.textContent = det.hidden ? t("resOpen") : t("resHide"); if(!det.hidden) paint(); };
+    row.querySelector("[data-del]").onclick = async e => {
+      const b = e.currentTarget;
+      if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = t("resDelQ"); b.classList.add("danger"); return; }
+      b.disabled = true;
+      try{
+        const jwt = await signJaas(tutorPass());
+        const res = await fetch(`${RESULTS_API}/${encodeURIComponent(l.short)}/delete`, {method:"POST", headers:{Authorization:"Bearer " + jwt}, body: JSON.stringify({id: r._id})});
+        if(!res.ok) throw new Error();
+        row.remove();
+      }catch(x){ b.disabled = false; b.textContent = t("resDel"); delete b.dataset.sure; b.classList.remove("danger"); }
+    };
+  });
 }
 
 function renderListenings(box){

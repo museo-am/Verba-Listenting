@@ -111,6 +111,34 @@ export default {
       return env.ROOMS.get(id).fetch(new Request(fwd.toString(), req));
     }
 
+    // Test results. The student's browser seals each result with the test's own key, so the server keeps
+    // blobs it can't read; only the teacher's panel (which can make the key) opens them. A blob made
+    // without the real link doesn't open either. One Durable Object per test keeps its results.
+    const rp = url.pathname.match(/^\/results\/([a-z0-9-]{1,64})(\/delete)?$/);
+    if (rp && req.method === "POST") {
+      if (!allowedOrigin(env, req.headers.get("Origin"))) return json({ error: "origin" }, 403);
+      const box = env.ROOMS.get(env.ROOMS.idFromName("results:" + rp[1]));
+      if (rp[2]) {
+        const pass = await verifyPass(env, (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""));
+        if (!pass || !pass.tutor) return cors(env, req, json({ error: "pass" }, 403));
+        return cors(env, req, await box.fetch("https://do/results-del", { method: "POST", body: await req.text() }));
+      }
+      const body = await req.text();
+      if (!/^[A-Za-z0-9+/=]{40,60000}$/.test(body)) return cors(env, req, json({ error: "format" }, 400));
+      return cors(env, req, await box.fetch("https://do/results-add", { method: "POST", body }));
+    }
+    if (url.pathname === "/results" && req.method === "GET") {
+      const pass = await verifyPass(env, (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""));
+      if (!pass || !pass.tutor) return cors(env, req, json({ error: "pass" }, 403));
+      const shorts = [...new Set(String(url.searchParams.get("s") || "").split(","))].filter((x) => /^[a-z0-9-]{1,64}$/.test(x)).slice(0, 80);
+      const out = {};
+      await Promise.all(shorts.map(async (sh) => {
+        const r = await env.ROOMS.get(env.ROOMS.idFromName("results:" + sh)).fetch("https://do/results-list");
+        out[sh] = await r.json();
+      }));
+      return cors(env, req, json(out));
+    }
+
     // Realtime SFU calls
     if (url.pathname.startsWith("/sfu/")) {
       const path = url.pathname.slice(5);
@@ -157,6 +185,21 @@ export class LessonRoom {
 
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === "/results-add") {
+      const list = (await this.ctx.storage.get("results")) || [], now = Date.now();
+      if (list.filter((x) => now - x.at < 3600e3).length >= 200) return json({ error: "busy" }, 429);
+      const item = { id: crypto.randomUUID().slice(0, 8), at: now, blob: await req.text() };
+      list.push(item); while (list.length > 300) list.shift();
+      await this.ctx.storage.put("results", list);
+      return json({ ok: true, id: item.id });
+    }
+    if (url.pathname === "/results-list") return json((await this.ctx.storage.get("results")) || []);
+    if (url.pathname === "/results-del") {
+      let id = ""; try { id = String(JSON.parse(await req.text()).id || ""); } catch {}
+      const list = ((await this.ctx.storage.get("results")) || []).filter((x) => x.id !== id);
+      await this.ctx.storage.put("results", list);
+      return json({ ok: true });
+    }
     const role = url.searchParams.get("role") === "tutor" ? "tutor" : "student";
     const rm = url.pathname.match(/^\/room\/([a-z0-9-]{1,64})$/); if (rm) { this.room = rm[1]; await this.ctx.storage.put("room", rm[1]); }
     const pair = new WebSocketPair();

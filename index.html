@@ -30,7 +30,7 @@
 <script>if(/^#([a-z0-9-]+~[A-Za-z0-9_-]{43}|[a-z0-9-]+-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4})$/i.test(decodeURIComponent(location.hash)))document.documentElement.classList.add("is-link");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&family=JetBrains+Mono:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=9685ee43">
+<link rel="stylesheet" href="style.css?v=62cb00ed">
 </head>
 <body>
 
@@ -393,7 +393,7 @@ const UI_STR = {
   markNote:(need,total)=>`La marca indica el mínimo para aprobar (${need} de ${total}).`,byPart:"Por partes",
   liveLabel:"Clase online",liveTitle:n=>`Clase con ${n}`,liveText:"Escribe tu nombre y entra. Tu profesor/a te dejará pasar desde la sala de espera.",liveName:"Tu nombre",liveJoin:"Entrar en la clase",liveTip:"Permite el acceso a la cámara y al micrófono cuando el navegador lo pida.",liveEnded:"Has salido de la clase",liveRejoin:"Volver a entrar",liveLoadErr:"No se pudo cargar la videollamada. Revisa tu conexión e inténtalo de nuevo.",
   holdHint:"Mantén pulsada una palabra para ver su traducción.",
-  sendTitle:"Envía el resultado a tu profesor/a",copyRes:"Copiar resultado",review:"Ver respuestas",retryTest:"Repetir el test",yourAnswer:"tu respuesta",
+  resSending:"Enviando el resultado a tu profesor/a…",resSent:"✓ Tu profesor/a ya ha recibido el resultado y tus respuestas.",resSendFail:"No se pudo enviar el resultado. Cópialo y envíaselo a tu profesor/a.",sendTitle:"Envía el resultado a tu profesor/a",copyRes:"Copiar resultado",review:"Ver respuestas",retryTest:"Repetir el test",yourAnswer:"tu respuesta",
   locale:"es-ES"},
  fr:{recGroup:"Enregistrement",mainVoice:"★ Voix principale",deviceGroup:"Voix de l'appareil",deviceVoice:"Voix française de l'appareil",
   sentence:(i,n)=>`Phrase ${i} / ${n}`,mainNote:"★ Voix principale : lecture naturelle. Touchez une phrase pour l'écouter à partir de là.",
@@ -415,7 +415,7 @@ const UI_STR = {
   markNote:(need,total)=>`Le repère indique le minimum pour réussir (${need} sur ${total}).`,byPart:"Par partie",
   liveLabel:"Cours en ligne",liveTitle:n=>`Cours avec ${n}`,liveText:"Écrivez votre nom et entrez. Votre professeur vous fera entrer depuis la salle d'attente.",liveName:"Votre nom",liveJoin:"Rejoindre le cours",liveTip:"Autorisez la caméra et le micro quand le navigateur le demande.",liveEnded:"Vous avez quitté le cours",liveRejoin:"Revenir dans le cours",liveLoadErr:"Impossible de charger l'appel vidéo. Vérifiez votre connexion et réessayez.",
   holdHint:"Maintenez un mot appuyé pour voir sa traduction.",
-  sendTitle:"Envoyez le résultat à votre professeur",copyRes:"Copier le résultat",review:"Voir les réponses",retryTest:"Refaire le test",yourAnswer:"votre réponse",
+  resSending:"Envoi du résultat à votre professeur…",resSent:"✓ Votre professeur a reçu le résultat et vos réponses.",resSendFail:"Le résultat n'a pas pu être envoyé. Copiez-le et envoyez-le à votre professeur.",sendTitle:"Envoyez le résultat à votre professeur",copyRes:"Copier le résultat",review:"Voir les réponses",retryTest:"Refaire le test",yourAnswer:"votre réponse",
   locale:"fr-FR"},
  en:{recGroup:"Recording",mainVoice:"★ Main voice",deviceGroup:"Device voices",deviceVoice:"English device voice",
   sentence:(i,n)=>`Sentence ${i} / ${n}`,mainNote:"★ Main voice: natural reading. Tap any sentence to listen from there.",
@@ -437,7 +437,7 @@ const UI_STR = {
   markNote:(need,total)=>`The mark shows the minimum to pass (${need} out of ${total}).`,byPart:"By part",
   liveLabel:"Online lesson",liveTitle:n=>`Lesson with ${n}`,liveText:"Type your name and join. Your teacher will let you in from the waiting room.",liveName:"Your name",liveJoin:"Join the lesson",liveTip:"Allow the camera and microphone when your browser asks.",liveEnded:"You have left the lesson",liveRejoin:"Join again",liveLoadErr:"The video call couldn't load. Check your connection and try again.",
   holdHint:"Press and hold a word to see its translation.",
-  sendTitle:"Send the result to your teacher",copyRes:"Copy the result",review:"See the answers",retryTest:"Take the test again",yourAnswer:"your answer",
+  resSending:"Sending the result to your teacher…",resSent:"✓ Your teacher has received the result and your answers.",resSendFail:"The result couldn't be sent. Copy it and send it to your teacher.",sendTitle:"Send the result to your teacher",copyRes:"Copy the result",review:"See the answers",retryTest:"Take the test again",yourAnswer:"your answer",
   locale:"en-GB"}
 };
 let UI = UI_STR.es, CLANG = "es";
@@ -623,7 +623,7 @@ async function openLesson(link){
   }
   if(token!==openToken) return;
   setContentLang(l.lang || "es");
-  if(l.kind==="test"){ stop(true); renderTest(l); return; }
+  if(l.kind==="test"){ stop(true); l._short = short; l._k = k; renderTest(l); return; }
   if(l.kind==="live"){ stop(true); renderLive(l); return; }
   if(recUrl){ URL.revokeObjectURL(recUrl); recUrl=null; }
   rec = null; audio.removeAttribute("src");
@@ -1067,7 +1067,35 @@ function renderTestRun(t, d){
     const all = store.get("vs-tests",{}); all[t.id] = r; store.set("vs-tests",all);
     saveDraft(t, null);
     renderTestResult(t, r); window.scrollTo(0,0);
+    sendResult(t, r);
   };
+}
+
+/* The result goes to the teacher by itself: sealed with this test's key (only the teacher's panel can
+   open it, the server only keeps the sealed blob), with every answer so the teacher can see the mistakes. */
+const RESULTS_API = (() => { let a = ""; try{ a = localStorage.getItem("vs-live-api") || ""; }catch(e){} return (a || "https://verba-live.ashotharutyunyan665.workers.dev") + "/results/"; })();
+async function sendResult(t, r){
+  const msg = () => document.getElementById("sentmsg");
+  if(!t._short || !t._k){ return; }
+  const show = (txt, cls) => { const m = msg(); if(m){ m.hidden = false; m.textContent = txt; m.className = "hint sent " + (cls || ""); } };
+  show(UI.resSending);
+  const plain = new TextEncoder().encode(JSON.stringify({v:1, name:r.name, at:r.at, mins:r.mins, score:r.score, total:r.total, passed:r.passed, sections:r.sections, ans:r.ans}));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey("raw", t._k, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, plain));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  let bin = ""; for(const b of all) bin += String.fromCharCode(b);
+  for(let i = 0; i < 3; i++){
+    try{
+      const res = await fetch(RESULTS_API + encodeURIComponent(t._short), {method:"POST", body:btoa(bin)});
+      if(res.ok){
+        const st = store.get("vs-tests",{}); if(st[t.id] && st[t.id].at === r.at){ st[t.id].sent = true; store.set("vs-tests", st); }
+        r.sent = true; show(UI.resSent, "ok"); return;
+      }
+    }catch(e){}
+    await new Promise(ok => setTimeout(ok, 1500 * (i + 1)));
+  }
+  show(UI.resSendFail, "bad");
 }
 
 function resultText(t, r){
@@ -1099,6 +1127,7 @@ function renderTestResult(t, r){
     </section>
     <section class="panel">
       <h2>${UI.sendTitle}</h2>
+      <p class="hint sent ${r.sent?"ok":""}" id="sentmsg" ${r.sent?"":"hidden"}>${r.sent?UI.resSent:""}</p>
       <pre class="restext" id="restext">${esc(resultText(t,r))}</pre>
       <div class="qfoot">
         <button type="button" class="btn" id="copyres">${UI.copyRes}</button>
