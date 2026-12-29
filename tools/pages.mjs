@@ -52,7 +52,7 @@ function placementBody(target, ui) {
         <div class="pbar" aria-hidden="true"><i id="pbar"></i><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span></div>
         <p class="pdesc2" id="pdesc"></p>
         <p class="hint">${t.note} ${t.review}</p>
-        <div class="hero-cta"><a class="btn big" href="https://www.instagram.com/verba.school_/" target="_blank" rel="noopener">${t.cta}</a>
+        <div class="hero-cta"><a class="btn big" href="https://www.instagram.com/verba.school_/" target="_blank" rel="noopener" data-signup data-signup-lang="${target}">${t.cta}</a>
           <a class="btn big ghost" href="/${COURSE[target][ui]}">${t.course(n)}</a>
           <button class="btn big ghost" type="button" id="pagain">${t.again}</button></div>
       </section>

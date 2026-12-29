@@ -62,7 +62,7 @@
   "t2": "Բացեք տեքստը և հետևեք նախադասություն առ նախադասություն",
   "t3": "Պատասխանեք հարցերին և ստուգեք ինքներդ ձեզ",
   "ctaTitle": "Սկսե՞նք",
-  "ctaText": "Գրեք մեզ Instagram-ում կամ զանգահարեք։ Կօգնենք որոշել ձեր մակարդակը և ընտրել դասերը։",
+  "ctaText": "Թողեք ձեր համարը, և մենք կզանգենք, կամ գրեք մեզ Instagram-ում։ Կօգնենք որոշել ձեր մակարդակը և ընտրել դասերը։",
   "foot": "Լեզուների դպրոց · իսպաներեն, անգլերեն, ֆրանսերեն",
   "title": "Verba School — իսպաներեն, անգլերեն, ֆրանսերեն առցանց",
   "metaDesc": "Verba School՝ լեզուների առցանց դպրոց։ Իսպաներենի, անգլերենի և ֆրանսերենի դասեր A1-ից մինչև C1, բացատրությունները՝ հայերենով։ Խմբային և անհատական դասեր, դասընթացի ավարտին՝ հավաստագիր։",
@@ -86,7 +86,9 @@
   "themeLabel": "Լուսավոր / մուգ տեսք",
   "navTest": "Անվճար թեստ",
   "navBlog": "Բլոգ",
-  "heroTest": "Անվճար թեստ՝ իմացեք ձեր մակարդակը"
+  "heroTest": "Անվճար թեստ՝ իմացեք ձեր մակարդակը",
+  "callReqLabel": "Կզանգենք ձեզ",
+  "callReq": "Թողնել համարը"
  },
  "en": {
   "navLangs": "Languages",
@@ -151,7 +153,7 @@
   "t2": "Open the transcript and follow it sentence by sentence",
   "t3": "Answer the questions and check yourself",
   "ctaTitle": "Ready to start?",
-  "ctaText": "Message us on Instagram or call us. We'll help you find your level and choose your lessons.",
+  "ctaText": "Leave your number and we'll call you, or message us on Instagram. We'll help you find your level and choose your lessons.",
   "foot": "Language school · Spanish, English, French",
   "title": "Verba School — Spanish, English & French lessons online",
   "metaDesc": "Verba School is an online language school. Spanish, English and French lessons from A1 to C1, explained in Armenian. Group and private lessons, with a certificate at the end of the course.",
@@ -175,7 +177,9 @@
   "themeLabel": "Light / dark mode",
   "navTest": "Free test",
   "navBlog": "Blog",
-  "heroTest": "Free test: find your level"
+  "heroTest": "Free test: find your level",
+  "callReqLabel": "We'll call you",
+  "callReq": "Leave your number"
  },
  "es": {
   "navLangs": "Idiomas",
@@ -240,7 +244,7 @@
   "t2": "Abre la transcripción y síguela frase a frase",
   "t3": "Responde las preguntas y comprueba cuánto has entendido",
   "ctaTitle": "¿Empezamos?",
-  "ctaText": "Escríbenos en Instagram o llámanos. Te ayudamos a saber tu nivel y elegir tus clases.",
+  "ctaText": "Déjanos tu número y te llamamos, o escríbenos en Instagram. Te ayudamos a saber tu nivel y elegir tus clases.",
   "foot": "Escuela de idiomas · español, inglés, francés",
   "title": "Verba School — clases de español, inglés y francés online",
   "metaDesc": "Verba School es una escuela de idiomas online. Clases de español, inglés y francés del A1 al C1, con explicaciones en armenio. Clases en grupo e individuales, con certificado al terminar el curso.",
@@ -264,7 +268,9 @@
   "themeLabel": "Modo claro / oscuro",
   "navTest": "Test gratis",
   "navBlog": "Blog",
-  "heroTest": "Test gratis: descubre tu nivel"
+  "heroTest": "Test gratis: descubre tu nivel",
+  "callReqLabel": "Te llamamos",
+  "callReq": "Deja tu número"
  },
  "ru": {
   "navLangs": "Языки",
@@ -329,7 +335,7 @@
   "t2": "Откройте расшифровку и следите за ней по предложениям",
   "t3": "Отвечайте на вопросы и проверяйте себя",
   "ctaTitle": "Начнём?",
-  "ctaText": "Напишите нам в Instagram или позвоните. Поможем определить ваш уровень и подобрать занятия.",
+  "ctaText": "Оставьте номер, и мы перезвоним, или напишите нам в Instagram. Поможем определить уровень и подобрать занятия.",
   "foot": "Языковая школа · испанский, английский, французский",
   "title": "Verba School — испанский, английский и французский онлайн",
   "metaDesc": "Verba School — онлайн-школа иностранных языков. Испанский, английский и французский с уровня A1 до C1, объяснения на армянском. Групповые и индивидуальные занятия, сертификат по окончании курса.",
@@ -353,6 +359,8 @@
   "themeLabel": "Светлая / тёмная тема",
   "navTest": "Бесплатный тест",
   "navBlog": "Блог",
-  "heroTest": "Бесплатный тест: узнайте свой уровень"
+  "heroTest": "Бесплатный тест: узнайте свой уровень",
+  "callReqLabel": "Мы вам перезвоним",
+  "callReq": "Оставить номер"
  }
 }

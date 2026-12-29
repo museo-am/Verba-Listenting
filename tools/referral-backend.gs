@@ -1,7 +1,8 @@
 /** @OnlyCurrentDoc */
 /**
- * Verba School "Bring a friend" backend (Google Apps Script, bound to the "Verba referrals" sheet).
- * The website posts the two forms here; rows go to the sheet and a Telegram alert goes to the school.
+ * Verba School forms backend (Google Apps Script, bound to the "Verba referrals" sheet).
+ * The website posts the "Bring a friend" forms and the "Sign up" form here; rows go to the sheet
+ * (Codes, Invites, Leads) and the Verba Refs bot sends the school a Telegram alert.
  *
  * Setup (once):
  *  1. Project Settings → Script properties → add TG_TOKEN = the bot key from @BotFather.
@@ -9,7 +10,7 @@
  *  3. Deploy → Web app, execute as Me, access Anyone. The /exec link goes into tools/content/referral.mjs.
  * The bot key lives only in Script properties, never in the website code.
  */
-const CODES = "Codes", INVITES = "Invites";
+const CODES = "Codes", INVITES = "Invites", LEADS = "Leads";
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Verba")
@@ -29,6 +30,7 @@ function doPost(e) {
   try {
     if (d.action === "code") return json(makeCode(d));
     if (d.action === "invite") return json(addInvite(d));
+    if (d.action === "lead") return json(addLead(d));
     return json({ ok: false, error: "bad" });
   } catch (err) {
     console.error(err);
@@ -71,6 +73,28 @@ function addInvite(d) {
   is.appendRow([new Date(), safe(name), safe(phone), code, safe(String(ref[2])), safe(String(ref[3])), lang, "New", ""]);
   cs.getRange(i + 1, 6).setValue((Number(ref[5]) || 0) + 1);
   notify(`🆕 <b>New student with a promo code (−10%)</b>\n${esc(name)} · ${esc(phone)}\nCode <code>${code}</code> from ${esc(ref[2])} · ${esc(ref[3])}`);
+  return { ok: true };
+}
+
+// "Sign up" form: a call request for the managers
+const COURSES = { es: "🇪🇸 Spanish", en: "🇬🇧 English", fr: "🇫🇷 French" };
+const FORMATS = { group: "group", private: "private", unsure: "not sure yet" };
+function addLead(d) {
+  const name = clean(d.name, 40), phone = clean(d.phone, 20), lang = clean(d.lang, 2);
+  const course = COURSES[d.course] ? d.course : "", format = FORMATS[d.format] ? d.format : "unsure";
+  const when = clean(d.when, 60), level = clean(d.level, 4), page = clean(d.page, 120);
+  if (!name) return { ok: false, error: "name" };
+  if (!validPhone(phone)) return { ok: false, error: "phone" };
+  if (!course) return { ok: false, error: "course" };
+  const sh = sheet(LEADS, ["Date", "Name", "Phone", "Language", "Lessons", "When to call", "Test level", "Page", "Site lang", "Status", "Manager", "Notes"]);
+  const rows = sh.getDataRange().getValues().slice(1), key = digits(phone), now = Date.now();
+  // the same number again within 10 minutes (a double tap, a second try): keep one row, no second alert
+  if (rows.some((r) => digits(r[2]) === key && r[3] === course && now - new Date(r[0]).getTime() < 10 * 60 * 1000)) return { ok: true };
+  const before = rows.filter((r) => digits(r[2]) === key).length;
+  sh.appendRow([new Date(), safe(name), safe(phone), course, format, safe(when), safe(level), safe(page), lang, "New", "", ""]);
+  notify(`📞 <b>Call request: new student</b>\n${esc(name)} · ${esc(phone)}\n${COURSES[course]} · ${FORMATS[format]}` +
+    (level ? ` · test: ${esc(level)}` : "") + (when ? `\nCall: ${esc(when)}` : "") + (before ? `\n(asked before: ${before}×)` : "") +
+    (page ? `\nFrom: verba-school.online${esc(page)}` : ""));
   return { ok: true };
 }
 

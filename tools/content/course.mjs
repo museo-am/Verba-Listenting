@@ -204,7 +204,7 @@ export function coursePage(target, ui, articleTitles) {
       <h1>${t.h1(n)}</h1>
       <p class="lede">${t.lede(n)}</p>
       <div class="hero-cta">
-        <a class="btn big" href="${IG}" target="_blank" rel="noopener">${t.signUp}</a>
+        <a class="btn big" href="${IG}" target="_blank" rel="noopener" data-signup data-signup-lang="${target}">${t.signUp}</a>
         <a class="btn big ghost" href="${testHref}">${t.ctaTest}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
@@ -237,10 +237,10 @@ export function coursePage(target, ui, articleTitles) {
       <div class="prices">
         <article class="price rv"><div class="ptop"><h3>${t.group}</h3></div><p class="pdesc">${t.groupD}</p>
           <p class="amount"><b>25 000 ֏</b><span>${t.perMonth}</span></p>
-          <a class="btn big" href="${IG}" target="_blank" rel="noopener">${t.signUp}</a></article>
+          <a class="btn big" href="${IG}" target="_blank" rel="noopener" data-signup data-signup-lang="${target}" data-signup-format="group">${t.signUp}</a></article>
         <article class="price solo rv"><div class="ptop"><h3>${t.priv}</h3><span class="one">1 : 1</span></div><p class="pdesc">${t.privD}</p>
           <p class="amount"><b>30 000 ֏</b><span>${t.perMonth}</span></p>
-          <a class="btn big" href="${IG}" target="_blank" rel="noopener">${t.signUp}</a></article>
+          <a class="btn big" href="${IG}" target="_blank" rel="noopener" data-signup data-signup-lang="${target}" data-signup-format="private">${t.signUp}</a></article>
       </div>
     </div>
   </section>

@@ -175,3 +175,105 @@
       var d = f2.querySelector(".refdone"); d.hidden = false; d.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
   });
 })();
+
+/* sign-up: every "Sign up" button opens a short form (name, phone, language, group or private).
+   It posts to the school's Google Apps Script: the request lands in the "Leads" sheet and the
+   Verba Refs bot sends the managers a "call this person" alert. Without JavaScript the buttons
+   still lead to Instagram. */
+(function(){
+  var API = "https://script.google.com/macros/s/AKfycbw1_FV40T2npq0BhPqRGRKzJ-sHfBpU6ct-yqryaqwF0hYz-U5TSkRdo_khxojca2-y/exec";
+  var L = (document.documentElement.lang || "hy").slice(0, 2);
+  var S = {
+    hy: { h: "Գրանցվել դասերին", lede: "Թողեք ձեր համարը․ մենեջերը կզանգի, կօգնի ընտրել խումբը և ժամը։", name: "Անուն", namePh: "Օրինակ՝ Աննա", phone: "Հեռախոսահամար",
+      lang: "Լեզու", langs: { es: "Իսպաներեն", en: "Անգլերեն", fr: "Ֆրանսերեն" }, fmt: "Դասեր", fmts: { group: "Խմբային", private: "Անհատական", unsure: "Դեռ չգիտեմ" },
+      when: "Երբ է հարմար զանգել", whenOpt: "(ոչ պարտադիր)", whenPh: "Օրինակ՝ 18:00-ից հետո", send: "Զանգահարեք ինձ", busy: "Ուղարկվում է…", close: "Փակել",
+      note: "Կզանգենք միայն դասերի հարցով։", needName: "Գրեք ձեր անունը։", needPhone: "Գրեք ճիշտ հեռախոսահամար։", needLang: "Ընտրեք լեզուն։",
+      doneH: "Շնորհակալություն ✓", doneP: "Մենեջերը կզանգի ձեզ շուտով, սովորաբար նույն օրը։", fail: "Չհաջողվեց ուղարկել։ Զանգահարեք +374 77 30 85 25 կամ գրեք Instagram-ում՝ @verba.school_" },
+    ru: { h: "Записаться на занятия", lede: "Оставьте номер — менеджер позвонит, поможет выбрать группу и время.", name: "Имя", namePh: "Например, Анна", phone: "Номер телефона",
+      lang: "Язык", langs: { es: "Испанский", en: "Английский", fr: "Французский" }, fmt: "Занятия", fmts: { group: "В группе", private: "Индивидуально", unsure: "Пока не знаю" },
+      when: "Когда удобно позвонить", whenOpt: "(необязательно)", whenPh: "Например, после 18:00", send: "Позвоните мне", busy: "Отправляем…", close: "Закрыть",
+      note: "Позвоним только по поводу занятий.", needName: "Введите имя.", needPhone: "Введите правильный номер телефона.", needLang: "Выберите язык.",
+      doneH: "Спасибо ✓", doneP: "Менеджер позвонит вам в ближайшее время, обычно в тот же день.", fail: "Не удалось отправить. Позвоните +374 77 30 85 25 или напишите в Instagram: @verba.school_" },
+    en: { h: "Sign up for lessons", lede: "Leave your number — a manager will call to help you pick a group and a time.", name: "Name", namePh: "e.g. Anna", phone: "Phone number",
+      lang: "Language", langs: { es: "Spanish", en: "English", fr: "French" }, fmt: "Lessons", fmts: { group: "Group", private: "Private", unsure: "Not sure yet" },
+      when: "Best time to call", whenOpt: "(optional)", whenPh: "e.g. after 6 pm", send: "Call me", busy: "Sending…", close: "Close",
+      note: "We'll only call about lessons.", needName: "Type your name.", needPhone: "Type a valid phone number.", needLang: "Choose a language.",
+      doneH: "Thank you ✓", doneP: "A manager will call you soon, usually the same day.", fail: "Couldn't send. Call +374 77 30 85 25 or message us on Instagram: @verba.school_" },
+    es: { h: "Apúntate a las clases", lede: "Déjanos tu número: te llamará un gestor para elegir grupo y horario.", name: "Nombre", namePh: "Por ejemplo, Ana", phone: "Teléfono",
+      lang: "Idioma", langs: { es: "Español", en: "Inglés", fr: "Francés" }, fmt: "Clases", fmts: { group: "En grupo", private: "Individuales", unsure: "Aún no lo sé" },
+      when: "Cuándo te viene bien que llamemos", whenOpt: "(opcional)", whenPh: "Por ejemplo, después de las 18:00", send: "Llamadme", busy: "Enviando…", close: "Cerrar",
+      note: "Solo te llamaremos por las clases.", needName: "Escribe tu nombre.", needPhone: "Escribe un teléfono válido.", needLang: "Elige un idioma.",
+      doneH: "¡Gracias! ✓", doneP: "Te llamaremos pronto, normalmente el mismo día.", fail: "No se pudo enviar. Llama al +374 77 30 85 25 o escríbenos en Instagram: @verba.school_" }
+  };
+  var t = S[L] || S.hy, box, form, opener;
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  function chips(name, items){ return '<div class="suchips" role="radiogroup">' + Object.keys(items).map(function(k){
+    return '<label class="suchip"><input type="radio" name="' + name + '" value="' + k + '"><span>' + esc(items[k]) + '</span></label>'; }).join("") + '</div>'; }
+  function build(){
+    box = document.createElement("div"); box.className = "signup"; box.hidden = true;
+    box.innerHTML = '<div class="signup-back" data-signup-close></div>' +
+      '<div class="signup-card" role="dialog" aria-modal="true" aria-labelledby="signup-h">' +
+      '<button type="button" class="signup-x" data-signup-close aria-label="' + esc(t.close) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<form novalidate><h2 id="signup-h">' + esc(t.h) + '</h2><p class="hint">' + esc(t.lede) + '</p>' +
+      '<div class="field"><label for="su-name">' + esc(t.name) + '</label><input class="input" id="su-name" name="name" autocomplete="name" maxlength="40" placeholder="' + esc(t.namePh) + '"></div>' +
+      '<div class="field"><label for="su-phone">' + esc(t.phone) + '</label><input class="input" id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+374 77 123 456"></div>' +
+      '<fieldset class="field"><legend>' + esc(t.lang) + '</legend>' + chips("course", t.langs) + '</fieldset>' +
+      '<fieldset class="field"><legend>' + esc(t.fmt) + '</legend>' + chips("format", t.fmts) + '</fieldset>' +
+      '<div class="field"><label for="su-when">' + esc(t.when) + ' <small>' + esc(t.whenOpt) + '</small></label><input class="input" id="su-when" name="when" maxlength="60" placeholder="' + esc(t.whenPh) + '"></div>' +
+      '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<button class="btn big" type="submit">' + esc(t.send) + '</button><p class="pmsg" role="status"></p><p class="hint su-note">' + esc(t.note) + '</p></form>' +
+      '<div class="su-done" hidden><p class="refdone-h">' + esc(t.doneH) + '</p><p>' + esc(t.doneP) + '</p><button type="button" class="btn big ghost" data-signup-close>' + esc(t.close) + '</button></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    form = box.querySelector("form");
+    box.addEventListener("click", function(e){ if(e.target.closest("[data-signup-close]")) close(); });
+    box.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){ close(); return; }
+      if(e.key !== "Tab") return;
+      var f = [].filter.call(box.querySelectorAll("button, input, a[href]"), function(el){ return el.offsetParent !== null && !el.classList.contains("hp"); });
+      if(!f.length) return; var a = f[0], z = f[f.length - 1];
+      if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+    });
+    form.addEventListener("submit", submit);
+  }
+  function pick(name, v){ var r = form.querySelector('input[name="' + name + '"][value="' + v + '"]'); if(r) r.checked = true; }
+  function val(name){ var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ""; }
+  function open(btn){
+    if(!box) build();
+    opener = btn;
+    try{ var nm = localStorage.getItem("vs-name"); if(nm && !$("su-name").value) $("su-name").value = nm; }catch(e){}
+    if(btn.dataset.signupLang) pick("course", btn.dataset.signupLang);
+    if(btn.dataset.signupFormat) pick("format", btn.dataset.signupFormat);
+    box.hidden = false; document.body.classList.add("noscroll");
+    setTimeout(function(){ (form.hidden ? box.querySelector(".su-done button") : ($("su-name").value ? $("su-phone") : $("su-name"))).focus(); }, 30);
+  }
+  function close(){ if(!box || box.hidden) return; box.hidden = true; document.body.classList.remove("noscroll"); if(opener) opener.focus(); }
+  function okPhone(p){ var n = p.replace(/\D/g, "").length; return n >= 8 && n <= 15 && !/[^\d\s()+-]/.test(p); }
+  function submit(e){
+    e.preventDefault();
+    var msg = form.querySelector(".pmsg"), btn = form.querySelector("button[type=submit]");
+    var name = $("su-name").value.trim(), phone = $("su-phone").value.trim();
+    if(!name){ msg.textContent = t.needName; $("su-name").focus(); return; }
+    if(!okPhone(phone)){ msg.textContent = t.needPhone; $("su-phone").focus(); return; }
+    if(!val("course")){ msg.textContent = t.needLang; form.querySelector('input[name="course"]').focus(); return; }
+    var lv = document.getElementById("plevel"), res = document.getElementById("presult");
+    var body = { action: "lead", name: name, phone: phone, course: val("course"), format: val("format") || "unsure", when: $("su-when").value.trim(),
+      level: res && !res.hidden && lv ? lv.textContent.trim() : "", page: location.pathname, lang: L, website: form.querySelector(".hp").value };
+    btn.disabled = true; btn.textContent = t.busy; msg.textContent = "";
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        btn.disabled = false; btn.textContent = t.send;
+        if(!(r && r.ok)){ msg.textContent = { phone: t.needPhone, name: t.needName, course: t.needLang }[r && r.error] || t.fail; return; }
+        try{ localStorage.setItem("vs-name", name); }catch(err){}
+        form.hidden = true; var d = box.querySelector(".su-done"); d.hidden = false; d.querySelector("button").focus();
+      })
+      .catch(function(){ btn.disabled = false; btn.textContent = t.send; msg.textContent = t.fail; });
+  }
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-signup]"); if(!b) return;
+    if(e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); open(b);
+  });
+})();
