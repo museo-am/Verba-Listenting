@@ -243,7 +243,9 @@
     if(!box) build();
     opener = btn;
     try{ var nm = localStorage.getItem("vs-name"); if(nm && !$("su-name").value) $("su-name").value = nm; }catch(e){}
-    if(btn.dataset.signupLang) pick("course", btn.dataset.signupLang);
+    // on a course or test page every button means that language, the header one too
+    var pageLang = btn.dataset.signupLang || ((document.querySelector("[data-signup-lang]") || {}).dataset || {}).signupLang;
+    if(pageLang && !val("course")) pick("course", pageLang);
     if(btn.dataset.signupFormat) pick("format", btn.dataset.signupFormat);
     box.hidden = false; document.body.classList.add("noscroll");
     setTimeout(function(){ (form.hidden ? box.querySelector(".su-done button") : ($("su-name").value ? $("su-phone") : $("su-name"))).focus(); }, 30);
